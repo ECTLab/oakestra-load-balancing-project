@@ -19,6 +19,9 @@
       "--bind",
       "[::]:{port}",
       "system_manager.main:app"
+    ],
+    "log_files": [
+      "/tmp/sm.log"
     ]
   },
   "cluster_manager": {
@@ -42,6 +45,9 @@
       "--bind",
       "[::]:{port}",
       "cluster_manager.main:app"
+    ],
+    "log_files": [
+      "/tmp/sm.log"
     ]
   },
   "jwt_generator": {

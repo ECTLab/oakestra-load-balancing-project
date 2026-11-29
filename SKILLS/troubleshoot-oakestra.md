@@ -681,11 +681,16 @@ Containers labelled `oak.source=true` are source Release services;
 not extra failed services. Do not start them or use `--remove-orphans` as a fix.
 
 The launch coordinator prepares ordinary peer releases, then attaches only the
-selected component. Debugger listeners use loopback host ports (Python 5678/5679
+selected component. Debug output is redirected to Debug Console; the prelaunch
+task also follows container/file/systemd logs. Use the owning project's
+`console.py restore NAME` to stop its log watcher and restore Release after an
+interrupted session. Stopping a Release console leaves the service running.
+See [`debug-guide/07-stepping-and-logs.md`](../debug-guide/07-stepping-and-logs.md).
+Debugger listeners use loopback host ports (Python 5678/5679
 and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
 environment snapshots/recovery state live in `/root/.cache/oakestra-debug/`.
-After an interrupted session, use the owning project's `manager.py restore NAME`
-or, after terminating worker Delve, `worker.py restore`.
+The underlying `manager.py restore NAME` and `worker.py restore` actions remain
+available for low-level recovery after terminating the selected debugger.
 
 Worker source binaries are selected by `90-oakestra-source.conf` systemd drop-ins.
 Check `systemctl show nodeengine netmanager -p ExecStart -p MainPID` rather than

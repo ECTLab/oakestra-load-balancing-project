@@ -22,7 +22,8 @@
     ],
     "go.toolsEnvVars": {
       "GOWORK": "/opt/oakestra-dev/oakestra-load-balancing-project/debug-guide/.runtime/go.work"
-    }
+    },
+    "debug.internalConsoleOptions": "openOnSessionStart"
   },
   "extensions": {
     "recommendations": [
@@ -51,7 +52,8 @@
         "justMyCode": true,
         "subProcess": false,
         "preLaunchTask": "OAK: lab debug system_manager",
-        "postDebugTask": "OAK: restore system_manager"
+        "postDebugTask": "OAK: restore system_manager",
+        "redirectOutput": true
       },
       {
         "name": "OAK: cluster_manager (F5 redeploy + attach)",
@@ -70,7 +72,8 @@
         "justMyCode": true,
         "subProcess": false,
         "preLaunchTask": "OAK: lab debug cluster_manager",
-        "postDebugTask": "OAK: restore cluster_manager"
+        "postDebugTask": "OAK: restore cluster_manager",
+        "redirectOutput": true
       },
       {
         "name": "OAK: nodeengined on worker (F5 rebuild + launch)",
@@ -85,7 +88,9 @@
         "preLaunchTask": "OAK: lab debug nodeengined",
         "postDebugTask": "OAK: restore worker",
         "showLog": true,
-        "debugAdapter": "dlv-dap"
+        "debugAdapter": "dlv-dap",
+        "outputMode": "remote",
+        "console": "internalConsole"
       },
       {
         "name": "OAK: Go config tests (no service restart)",
@@ -94,7 +99,9 @@
         "mode": "test",
         "program": "${workspaceFolder}/go_node_engine/config",
         "cwd": "${workspaceFolder}/go_node_engine",
-        "showLog": true
+        "showLog": true,
+        "outputMode": "remote",
+        "console": "internalConsole"
       },
       {
         "name": "OAK: jwt_generator (F5 redeploy + attach)",
@@ -113,7 +120,8 @@
           }
         ],
         "preLaunchTask": "OAK: lab debug jwt_generator",
-        "postDebugTask": "OAK: restore jwt_generator"
+        "postDebugTask": "OAK: restore jwt_generator",
+        "redirectOutput": true
       },
       {
         "name": "OAK: root_resource_abstractor (F5 redeploy + attach)",
@@ -132,7 +140,8 @@
           }
         ],
         "preLaunchTask": "OAK: lab debug root_resource_abstractor",
-        "postDebugTask": "OAK: restore root_resource_abstractor"
+        "postDebugTask": "OAK: restore root_resource_abstractor",
+        "redirectOutput": true
       },
       {
         "name": "OAK: cluster_resource_abstractor (F5 redeploy + attach)",
@@ -151,7 +160,8 @@
           }
         ],
         "preLaunchTask": "OAK: lab debug cluster_resource_abstractor",
-        "postDebugTask": "OAK: restore cluster_resource_abstractor"
+        "postDebugTask": "OAK: restore cluster_resource_abstractor",
+        "redirectOutput": true
       },
       {
         "name": "OAK: root_addons_manager (F5 redeploy + attach)",
@@ -170,7 +180,8 @@
           }
         ],
         "preLaunchTask": "OAK: lab debug root_addons_manager",
-        "postDebugTask": "OAK: restore root_addons_manager"
+        "postDebugTask": "OAK: restore root_addons_manager",
+        "redirectOutput": true
       },
       {
         "name": "OAK: cluster_addons_manager (F5 redeploy + attach)",
@@ -189,7 +200,8 @@
           }
         ],
         "preLaunchTask": "OAK: lab debug cluster_addons_manager",
-        "postDebugTask": "OAK: restore cluster_addons_manager"
+        "postDebugTask": "OAK: restore cluster_addons_manager",
+        "redirectOutput": true
       },
       {
         "name": "OAK: root_addons_monitor (F5 redeploy + attach)",
@@ -208,7 +220,8 @@
           }
         ],
         "preLaunchTask": "OAK: lab debug root_addons_monitor",
-        "postDebugTask": "OAK: restore root_addons_monitor"
+        "postDebugTask": "OAK: restore root_addons_monitor",
+        "redirectOutput": true
       },
       {
         "name": "OAK: cluster_addons_monitor (F5 redeploy + attach)",
@@ -227,7 +240,8 @@
           }
         ],
         "preLaunchTask": "OAK: lab debug cluster_addons_monitor",
-        "postDebugTask": "OAK: restore cluster_addons_monitor"
+        "postDebugTask": "OAK: restore cluster_addons_monitor",
+        "redirectOutput": true
       },
       {
         "name": "OAK: marketplace_manager (F5 redeploy + attach)",
@@ -246,7 +260,8 @@
           }
         ],
         "preLaunchTask": "OAK: lab debug marketplace_manager",
-        "postDebugTask": "OAK: restore marketplace_manager"
+        "postDebugTask": "OAK: restore marketplace_manager",
+        "redirectOutput": true
       },
       {
         "name": "OAK: root_scheduler (F5 redeploy + debug)",
@@ -258,7 +273,9 @@
         "program": "${workspaceFolder}/debug-guide/.runtime/scheduler",
         "cwd": "${workspaceFolder}/scheduler",
         "preLaunchTask": "OAK: lab debug root_scheduler",
-        "postDebugTask": "OAK: restore root_scheduler"
+        "postDebugTask": "OAK: restore root_scheduler",
+        "outputMode": "remote",
+        "console": "internalConsole"
       },
       {
         "name": "OAK: cluster_scheduler (F5 redeploy + debug)",
@@ -270,7 +287,9 @@
         "program": "${workspaceFolder}/debug-guide/.runtime/scheduler",
         "cwd": "${workspaceFolder}/scheduler",
         "preLaunchTask": "OAK: lab debug cluster_scheduler",
-        "postDebugTask": "OAK: restore cluster_scheduler"
+        "postDebugTask": "OAK: restore cluster_scheduler",
+        "outputMode": "remote",
+        "console": "internalConsole"
       },
       {
         "name": "OAK: system_manager \u2014 Release (no breakpoints)",
@@ -280,7 +299,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "system_manager"
+          "system_manager",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -296,7 +316,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "cluster_manager"
+          "cluster_manager",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -312,7 +333,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "jwt_generator"
+          "jwt_generator",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -328,7 +350,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "root_resource_abstractor"
+          "root_resource_abstractor",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -344,7 +367,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "cluster_resource_abstractor"
+          "cluster_resource_abstractor",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -360,7 +384,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "root_addons_manager"
+          "root_addons_manager",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -376,7 +401,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "cluster_addons_manager"
+          "cluster_addons_manager",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -392,7 +418,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "root_addons_monitor"
+          "root_addons_monitor",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -408,7 +435,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "cluster_addons_monitor"
+          "cluster_addons_monitor",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -424,7 +452,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "marketplace_manager"
+          "marketplace_manager",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -440,7 +469,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "root_scheduler"
+          "root_scheduler",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -456,7 +486,8 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "cluster_scheduler"
+          "cluster_scheduler",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
@@ -472,13 +503,29 @@
         "program": "${workspaceFolder}/debug-guide/scripts/lab-run.py",
         "args": [
           "release",
-          "nodeengined"
+          "nodeengined",
+          "--console"
         ],
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
           "SSHPASS": "${input:labRootPassword}"
         }
+      },
+      {
+        "name": "OAK: NodeEngine CLI status (worker; no daemon restart)",
+        "type": "go",
+        "request": "launch",
+        "mode": "exec",
+        "program": "${workspaceFolder}/debug-guide/.runtime/NodeEngine-cli",
+        "cwd": "${workspaceFolder}/go_node_engine",
+        "args": [
+          "status"
+        ],
+        "preLaunchTask": "OAK: build CLI NodeEngine",
+        "outputMode": "remote",
+        "console": "internalConsole",
+        "debugAdapter": "dlv-dap"
       }
     ],
     "inputs": [
@@ -509,7 +556,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "system_manager"
         ],
@@ -531,7 +578,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "cluster_manager"
         ],
@@ -566,8 +613,9 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/worker.py",
-          "restore"
+          "${workspaceFolder}/debug-guide/scripts/console.py",
+          "restore",
+          "nodeengined"
         ],
         "problemMatcher": []
       },
@@ -576,7 +624,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "jwt_generator"
         ],
@@ -587,7 +635,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "root_resource_abstractor"
         ],
@@ -598,7 +646,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "cluster_resource_abstractor"
         ],
@@ -609,7 +657,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "root_addons_manager"
         ],
@@ -620,7 +668,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "cluster_addons_manager"
         ],
@@ -631,7 +679,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "root_addons_monitor"
         ],
@@ -642,7 +690,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "cluster_addons_monitor"
         ],
@@ -653,7 +701,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "marketplace_manager"
         ],
@@ -664,7 +712,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "root_scheduler"
         ],
@@ -675,7 +723,7 @@
         "type": "process",
         "command": "python3",
         "args": [
-          "${workspaceFolder}/debug-guide/scripts/manager.py",
+          "${workspaceFolder}/debug-guide/scripts/console.py",
           "restore",
           "cluster_scheduler"
         ],
@@ -688,14 +736,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "system_manager"
+          "system_manager",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug cluster_manager",
@@ -704,14 +775,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "cluster_manager"
+          "cluster_manager",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug jwt_generator",
@@ -720,14 +814,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "jwt_generator"
+          "jwt_generator",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug root_resource_abstractor",
@@ -736,14 +853,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "root_resource_abstractor"
+          "root_resource_abstractor",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug cluster_resource_abstractor",
@@ -752,14 +892,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "cluster_resource_abstractor"
+          "cluster_resource_abstractor",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug root_addons_manager",
@@ -768,14 +931,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "root_addons_manager"
+          "root_addons_manager",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug cluster_addons_manager",
@@ -784,14 +970,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "cluster_addons_manager"
+          "cluster_addons_manager",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug root_addons_monitor",
@@ -800,14 +1009,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "root_addons_monitor"
+          "root_addons_monitor",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug cluster_addons_monitor",
@@ -816,14 +1048,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "cluster_addons_monitor"
+          "cluster_addons_monitor",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug marketplace_manager",
@@ -832,14 +1087,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "marketplace_manager"
+          "marketplace_manager",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug root_scheduler",
@@ -848,14 +1126,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "root_scheduler"
+          "root_scheduler",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug cluster_scheduler",
@@ -864,14 +1165,37 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "cluster_scheduler"
+          "cluster_scheduler",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
       },
       {
         "label": "OAK: lab debug nodeengined",
@@ -880,14 +1204,49 @@
         "args": [
           "${workspaceFolder}/debug-guide/scripts/lab-run.py",
           "debug",
-          "nodeengined"
+          "nodeengined",
+          "--console"
         ],
         "options": {
           "env": {
             "SSHPASS": "${input:labRootPassword}"
           }
         },
-        "problemMatcher": []
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: build CLI NodeEngine",
+        "type": "process",
+        "command": "bash",
+        "args": [
+          "${workspaceFolder}/debug-guide/scripts/build-cli.sh",
+          "NodeEngine"
+        ],
+        "problemMatcher": [
+          "$go"
+        ]
       }
     ],
     "inputs": [
