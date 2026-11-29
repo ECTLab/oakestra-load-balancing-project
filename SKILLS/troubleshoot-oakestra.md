@@ -672,6 +672,9 @@ docker buildx version
 
 The lab's source workspaces are under `/opt/oakestra-dev/`. Follow
 [`debug-guide/README.md`](../debug-guide/README.md) for the supported launch flow.
+On Windows, `Start-Development.cmd` / `Start-Development.ps1` configures the editor
+and opens a generated workspace for the selected host role. Workspace preparation
+does not restart services; F5 runs the deployment/debug workflow.
 Containers labelled `oak.source=true` are source Release services;
 `oak.debug=true` identifies the selected debugger. Stopped
 `*.before-oak-source` and `*.before-oak-debug` containers are intentional backups,
