@@ -1,0 +1,8 @@
+{
+  "nodeengined": {
+    "worker": true,
+    "source": "go_node_engine",
+    "role": "worker",
+    "order": 30
+  }
+}

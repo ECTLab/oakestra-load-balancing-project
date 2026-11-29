@@ -1,0 +1,182 @@
+{
+  "system_manager": {
+    "dockerfile": "root_orchestrator/system-manager-python/Dockerfile",
+    "context": ".",
+    "source": "root_orchestrator/system-manager-python/src",
+    "package": "system_manager",
+    "distribution": "system-manager",
+    "entry": [
+      "-m",
+      "system_manager.main"
+    ],
+    "debug_port": 5679,
+    "role": "root",
+    "order": 40,
+    "health_url": "http://127.0.0.1:10000/api/docs/",
+    "release_entry": [
+      "-m",
+      "gunicorn",
+      "--bind",
+      "[::]:{port}",
+      "system_manager.main:app"
+    ]
+  },
+  "cluster_manager": {
+    "dockerfile": "cluster_orchestrator/cluster-manager/Dockerfile",
+    "context": ".",
+    "source": "cluster_orchestrator/cluster-manager/src",
+    "package": "cluster_manager",
+    "distribution": "cluster-manager",
+    "entry": [
+      "-m",
+      "cluster_manager.main"
+    ],
+    "debug_port": 5679,
+    "role": "cluster",
+    "order": 40,
+    "health_url": "http://127.0.0.1:10100/api/cluster/status",
+    "requires_root_registration": true,
+    "release_entry": [
+      "-m",
+      "gunicorn",
+      "--bind",
+      "[::]:{port}",
+      "cluster_manager.main:app"
+    ]
+  },
+  "jwt_generator": {
+    "source": "root_orchestrator/jwt-generator",
+    "context": "root_orchestrator/jwt-generator",
+    "dockerfile": "root_orchestrator/jwt-generator/Dockerfile",
+    "entry": [
+      "jwt_generator.py"
+    ],
+    "legacy": true,
+    "role": "root",
+    "order": 10,
+    "debug_port": 5680,
+    "health_url": "http://127.0.0.1:10011/health",
+    "release_entry": [
+      "-m",
+      "gunicorn",
+      "--bind",
+      "0.0.0.0:10011",
+      "jwt_generator:app"
+    ]
+  },
+  "root_resource_abstractor": {
+    "source": "resource-abstractor",
+    "context": "resource-abstractor",
+    "dockerfile": "resource-abstractor/Dockerfile",
+    "entry": [
+      "resource_abstractor.py"
+    ],
+    "legacy": true,
+    "role": "root",
+    "order": 20,
+    "debug_port": 5681,
+    "health_url": "http://127.0.0.1:11011/"
+  },
+  "cluster_resource_abstractor": {
+    "source": "resource-abstractor",
+    "context": "resource-abstractor",
+    "dockerfile": "resource-abstractor/Dockerfile",
+    "entry": [
+      "resource_abstractor.py"
+    ],
+    "legacy": true,
+    "role": "cluster",
+    "order": 20,
+    "debug_port": 5682,
+    "health_url": "http://127.0.0.1:11012/"
+  },
+  "root_addons_manager": {
+    "source": "addons_engine/addons-manager",
+    "context": "addons_engine/addons-manager",
+    "dockerfile": "addons_engine/addons-manager/Dockerfile",
+    "entry": [
+      "addons_manager.py"
+    ],
+    "legacy": true,
+    "role": "root",
+    "order": 60,
+    "debug_port": 5683,
+    "health_url": "http://127.0.0.1:11101/"
+  },
+  "cluster_addons_manager": {
+    "source": "addons_engine/addons-manager",
+    "context": "addons_engine/addons-manager",
+    "dockerfile": "addons_engine/addons-manager/Dockerfile",
+    "entry": [
+      "addons_manager.py"
+    ],
+    "legacy": true,
+    "role": "cluster",
+    "order": 60,
+    "debug_port": 5684,
+    "health_url": "http://127.0.0.1:11201/"
+  },
+  "root_addons_monitor": {
+    "source": "addons_engine/addons-monitor",
+    "context": "addons_engine/addons-monitor",
+    "dockerfile": "addons_engine/addons-monitor/Dockerfile",
+    "entry": [
+      "addons_monitor.py"
+    ],
+    "legacy": true,
+    "role": "root",
+    "order": 70,
+    "debug_port": 5685
+  },
+  "cluster_addons_monitor": {
+    "source": "addons_engine/addons-monitor",
+    "context": "addons_engine/addons-monitor",
+    "dockerfile": "addons_engine/addons-monitor/Dockerfile",
+    "entry": [
+      "addons_monitor.py"
+    ],
+    "legacy": true,
+    "role": "cluster",
+    "order": 70,
+    "debug_port": 5686
+  },
+  "marketplace_manager": {
+    "source": "addons_marketplace/marketplace-manager",
+    "context": "addons_marketplace/marketplace-manager",
+    "dockerfile": "addons_marketplace/marketplace-manager/Dockerfile",
+    "entry": [
+      "marketplace_manager.py"
+    ],
+    "legacy": true,
+    "role": "root",
+    "order": 60,
+    "debug_port": 5687,
+    "health_url": "http://127.0.0.1:11102/"
+  },
+  "root_scheduler": {
+    "source": "scheduler",
+    "context": "scheduler",
+    "dockerfile": "scheduler/Dockerfile",
+    "entry": [
+      "scheduler"
+    ],
+    "language": "go",
+    "role": "root",
+    "order": 30,
+    "debug_port": 2345,
+    "health_url": "http://127.0.0.1:10004/"
+  },
+  "cluster_scheduler": {
+    "source": "scheduler",
+    "context": "scheduler",
+    "dockerfile": "scheduler/Dockerfile",
+    "entry": [
+      "scheduler"
+    ],
+    "language": "go",
+    "role": "cluster",
+    "order": 30,
+    "debug_port": 2345,
+    "health_url": "http://127.0.0.1:10105/"
+  }
+}

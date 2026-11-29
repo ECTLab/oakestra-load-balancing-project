@@ -1,0 +1,16 @@
+ARG BASE_IMAGE=python:3.10-slim-bookworm
+FROM ${BASE_IMAGE}
+ARG PACKAGE
+ARG MODULE
+ARG APP
+RUN /usr/local/bin/python -m pip install --no-cache-dir --target /opt/oak-debugpy debugpy==1.8.14 uv==0.8.15
+ENV UV_LINK_MODE=copy UV_NO_DEV=1 UV_PYTHON_DOWNLOADS=never
+WORKDIR /oakestra
+COPY pyproject.toml uv.lock ./
+COPY libraries/ libraries/
+COPY root_orchestrator/system-manager-python/ root_orchestrator/system-manager-python/
+COPY cluster_orchestrator/cluster-manager/ cluster_orchestrator/cluster-manager/
+RUN /opt/oak-debugpy/bin/uv sync --frozen --no-install-workspace --package ${PACKAGE} --python /usr/local/bin/python
+RUN /oakestra/.venv/bin/python -m grpc_tools.protoc -I${APP}/src --python_out=${APP}/src --grpc_python_out=${APP}/src --pyi_out=${APP}/src ${APP}/src/${MODULE}/proto/cluster_registration.proto
+RUN /opt/oak-debugpy/bin/uv sync --frozen --no-editable --package ${PACKAGE} --python /usr/local/bin/python
+RUN mkdir -p /tmp/files

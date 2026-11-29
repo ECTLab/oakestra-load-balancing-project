@@ -668,6 +668,32 @@ docker buildx version
 
 ---
 
+### Source development and VS Code sessions
+
+The lab's source workspaces are under `/opt/oakestra-dev/`. Follow
+[`debug-guide/README.md`](../debug-guide/README.md) for the supported launch flow.
+Containers labelled `oak.source=true` are source Release services;
+`oak.debug=true` identifies the selected debugger. Stopped
+`*.before-oak-source` and `*.before-oak-debug` containers are intentional backups,
+not extra failed services. Do not start them or use `--remove-orphans` as a fix.
+
+The launch coordinator prepares ordinary peer releases, then attaches only the
+selected component. Debugger listeners use loopback host ports (Python 5678/5679
+and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
+environment snapshots/recovery state live in `/root/.cache/oakestra-debug/`.
+After an interrupted session, use the owning project's `manager.py restore NAME`
+or, after terminating worker Delve, `worker.py restore`.
+
+Worker source binaries are selected by `90-oakestra-source.conf` systemd drop-ins.
+Check `systemctl show nodeengine netmanager -p ExecStart -p MainPID` rather than
+assuming `which NodeEngine` identifies the running daemon. NetManager Debug also
+uses a temporary `99-oakestra-vscode-debug.conf` runtime drop-in, removed on Stop.
+Go Debug binaries retain symbols/disable optimization; Release binaries are
+separate optimized builds. Do not rerun the stock installer over this source
+baseline unless the user intends a rollback.
+
+---
+
 ## STEP 14 — Log Deep Dive for Specific Issues
 
 For containers showing problems, do a deep log analysis:
