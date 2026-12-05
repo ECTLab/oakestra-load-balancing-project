@@ -672,7 +672,7 @@ docker buildx version
 
 The lab's source workspaces are under `/opt/oakestra-dev/`. Follow
 [`debug-guide/README.md`](../debug-guide/README.md) for the supported launch flow.
-On Windows, `Start-Development.cmd` / `Start-Development.ps1` uses isolated editor settings/extensions
+On Windows, `debug-guide/Develop.ps1` uses isolated editor settings/extensions
 and opens a generated workspace for the selected host role. Workspace preparation
 does not restart services; F5 runs the deployment/debug workflow.
 Containers labelled `oak.source=true` are source Release services;
@@ -685,7 +685,7 @@ selected component. Debug output is redirected to Debug Console; the prelaunch
 task also follows container/file/systemd logs. Use the owning project's
 `console.py restore NAME` to stop its log watcher and restore Release after an
 interrupted session. Stopping a Release console leaves the service running.
-See [`debug-guide/07-stepping-and-logs.md`](../debug-guide/07-stepping-and-logs.md).
+See the debugging and recovery sections in [`debug-guide/README.md`](../debug-guide/README.md).
 Debugger listeners use loopback host ports (Python 5678/5679
 and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
 environment snapshots/recovery state live in `/root/.cache/oakestra-debug/`.

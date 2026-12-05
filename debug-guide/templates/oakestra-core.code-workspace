@@ -1,0 +1,1260 @@
+{
+  "folders": [
+    {
+      "path": ".."
+    }
+  ],
+  "settings": {
+    "go.alternateTools": {
+      "go": "/usr/local/bin/go",
+      "dlv": "/usr/local/bin/dlv"
+    },
+    "go.toolsManagement.autoUpdate": false,
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "files.exclude": {
+      "debug-guide/.runtime": true
+    },
+    "python.analysis.extraPaths": [
+      "${workspaceFolder}/root_orchestrator/system-manager-python/src",
+      "${workspaceFolder}/cluster_orchestrator/cluster-manager/src",
+      "${workspaceFolder}/libraries/oakestra-utils/src",
+      "${workspaceFolder}/libraries/resource-abstractor-client/src"
+    ],
+    "go.toolsEnvVars": {
+      "GOWORK": "/opt/oakestra-dev/oakestra-load-balancing-project/debug-guide/.runtime/go.work"
+    },
+    "debug.internalConsoleOptions": "openOnSessionStart"
+  },
+  "extensions": {
+    "recommendations": [
+      "golang.go",
+      "ms-python.python",
+      "ms-python.debugpy"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "OAK: system_manager (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5679
+        },
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "justMyCode": true,
+        "subProcess": false,
+        "preLaunchTask": "OAK: lab debug system_manager",
+        "postDebugTask": "OAK: restore system_manager",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: cluster_manager (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5679
+        },
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "justMyCode": true,
+        "subProcess": false,
+        "preLaunchTask": "OAK: lab debug cluster_manager",
+        "postDebugTask": "OAK: restore cluster_manager",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: nodeengined on worker (F5 rebuild + launch)",
+        "type": "go",
+        "request": "launch",
+        "mode": "exec",
+        "program": "${workspaceFolder}/debug-guide/.runtime/nodeengined",
+        "cwd": "${workspaceFolder}/go_node_engine",
+        "env": {
+          "PATH": "/usr/local/bin:/usr/local/go/bin:${env:PATH}"
+        },
+        "preLaunchTask": "OAK: lab debug nodeengined",
+        "postDebugTask": "OAK: restore worker",
+        "showLog": true,
+        "debugAdapter": "dlv-dap",
+        "outputMode": "remote",
+        "console": "internalConsole"
+      },
+      {
+        "name": "OAK: Go config tests (no service restart)",
+        "type": "go",
+        "request": "launch",
+        "mode": "test",
+        "program": "${workspaceFolder}/go_node_engine/config",
+        "cwd": "${workspaceFolder}/go_node_engine",
+        "showLog": true,
+        "outputMode": "remote",
+        "console": "internalConsole"
+      },
+      {
+        "name": "OAK: jwt_generator (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5680
+        },
+        "justMyCode": true,
+        "subProcess": false,
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "preLaunchTask": "OAK: lab debug jwt_generator",
+        "postDebugTask": "OAK: restore jwt_generator",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: root_resource_abstractor (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5681
+        },
+        "justMyCode": true,
+        "subProcess": false,
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "preLaunchTask": "OAK: lab debug root_resource_abstractor",
+        "postDebugTask": "OAK: restore root_resource_abstractor",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: cluster_resource_abstractor (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5682
+        },
+        "justMyCode": true,
+        "subProcess": false,
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "preLaunchTask": "OAK: lab debug cluster_resource_abstractor",
+        "postDebugTask": "OAK: restore cluster_resource_abstractor",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: root_addons_manager (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5683
+        },
+        "justMyCode": true,
+        "subProcess": false,
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "preLaunchTask": "OAK: lab debug root_addons_manager",
+        "postDebugTask": "OAK: restore root_addons_manager",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: cluster_addons_manager (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5684
+        },
+        "justMyCode": true,
+        "subProcess": false,
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "preLaunchTask": "OAK: lab debug cluster_addons_manager",
+        "postDebugTask": "OAK: restore cluster_addons_manager",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: root_addons_monitor (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5685
+        },
+        "justMyCode": true,
+        "subProcess": false,
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "preLaunchTask": "OAK: lab debug root_addons_monitor",
+        "postDebugTask": "OAK: restore root_addons_monitor",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: cluster_addons_monitor (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5686
+        },
+        "justMyCode": true,
+        "subProcess": false,
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "preLaunchTask": "OAK: lab debug cluster_addons_monitor",
+        "postDebugTask": "OAK: restore cluster_addons_monitor",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: marketplace_manager (F5 redeploy + attach)",
+        "type": "debugpy",
+        "request": "attach",
+        "connect": {
+          "host": "127.0.0.1",
+          "port": 5687
+        },
+        "justMyCode": true,
+        "subProcess": false,
+        "pathMappings": [
+          {
+            "localRoot": "${workspaceFolder}",
+            "remoteRoot": "/workspace"
+          }
+        ],
+        "preLaunchTask": "OAK: lab debug marketplace_manager",
+        "postDebugTask": "OAK: restore marketplace_manager",
+        "redirectOutput": true
+      },
+      {
+        "name": "OAK: root_scheduler (F5 redeploy + debug)",
+        "type": "go",
+        "request": "launch",
+        "mode": "exec",
+        "debugAdapter": "dlv-dap",
+        "debugServer": 2345,
+        "program": "${workspaceFolder}/debug-guide/.runtime/scheduler",
+        "cwd": "${workspaceFolder}/scheduler",
+        "preLaunchTask": "OAK: lab debug root_scheduler",
+        "postDebugTask": "OAK: restore root_scheduler",
+        "outputMode": "remote",
+        "console": "internalConsole"
+      },
+      {
+        "name": "OAK: cluster_scheduler (F5 redeploy + debug)",
+        "type": "go",
+        "request": "launch",
+        "mode": "exec",
+        "debugAdapter": "dlv-dap",
+        "debugServer": 2345,
+        "program": "${workspaceFolder}/debug-guide/.runtime/scheduler",
+        "cwd": "${workspaceFolder}/scheduler",
+        "preLaunchTask": "OAK: lab debug cluster_scheduler",
+        "postDebugTask": "OAK: restore cluster_scheduler",
+        "outputMode": "remote",
+        "console": "internalConsole"
+      },
+      {
+        "name": "OAK: system_manager \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "system_manager",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: cluster_manager \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "cluster_manager",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: jwt_generator \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "jwt_generator",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: root_resource_abstractor \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "root_resource_abstractor",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: cluster_resource_abstractor \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "cluster_resource_abstractor",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: root_addons_manager \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "root_addons_manager",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: cluster_addons_manager \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "cluster_addons_manager",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: root_addons_monitor \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "root_addons_monitor",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: cluster_addons_monitor \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "cluster_addons_monitor",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: marketplace_manager \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "marketplace_manager",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: root_scheduler \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "root_scheduler",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: cluster_scheduler \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "cluster_scheduler",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: nodeengined \u2014 Release (no breakpoints)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "/usr/bin/python3",
+        "program": "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+        "args": [
+          "release",
+          "nodeengined",
+          "--console"
+        ],
+        "console": "integratedTerminal",
+        "noDebug": true,
+        "env": {
+          "SSHPASS": "${input:labRootPassword}"
+        }
+      },
+      {
+        "name": "OAK: NodeEngine CLI status (worker; no daemon restart)",
+        "type": "go",
+        "request": "launch",
+        "mode": "exec",
+        "program": "${workspaceFolder}/debug-guide/.runtime/NodeEngine-cli",
+        "cwd": "${workspaceFolder}/go_node_engine",
+        "args": [
+          "status"
+        ],
+        "preLaunchTask": "OAK: build CLI NodeEngine",
+        "outputMode": "remote",
+        "console": "internalConsole",
+        "debugAdapter": "dlv-dap"
+      }
+    ],
+    "inputs": [
+      {
+        "id": "labRootPassword",
+        "type": "promptString",
+        "description": "Root password for the Oakestra lab (not saved)",
+        "password": true
+      }
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "OAK: start system_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/manager.py",
+          "start",
+          "system_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore system_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "system_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: start cluster_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/manager.py",
+          "start",
+          "cluster_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore cluster_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "cluster_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: build nodeengined",
+        "type": "process",
+        "command": "bash",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/build-worker.sh",
+          "nodeengined"
+        ],
+        "problemMatcher": [
+          "$go"
+        ]
+      },
+      {
+        "label": "OAK: prepare nodeengined",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/worker.py",
+          "prepare",
+          "nodeengined"
+        ],
+        "dependsOn": "OAK: build nodeengined",
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore worker",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "nodeengined"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore jwt_generator",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "jwt_generator"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore root_resource_abstractor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "root_resource_abstractor"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore cluster_resource_abstractor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "cluster_resource_abstractor"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore root_addons_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "root_addons_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore cluster_addons_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "cluster_addons_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore root_addons_monitor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "root_addons_monitor"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore cluster_addons_monitor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "cluster_addons_monitor"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore marketplace_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "marketplace_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore root_scheduler",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "root_scheduler"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: restore cluster_scheduler",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "restore",
+          "cluster_scheduler"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: lab debug system_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "system_manager",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug cluster_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "cluster_manager",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug jwt_generator",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "jwt_generator",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug root_resource_abstractor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "root_resource_abstractor",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug cluster_resource_abstractor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "cluster_resource_abstractor",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug root_addons_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "root_addons_manager",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug cluster_addons_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "cluster_addons_manager",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug root_addons_monitor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "root_addons_monitor",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug cluster_addons_monitor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "cluster_addons_monitor",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug marketplace_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "marketplace_manager",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug root_scheduler",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "root_scheduler",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug cluster_scheduler",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "cluster_scheduler",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: lab debug nodeengined",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/lab-run.py",
+          "debug",
+          "nodeengined",
+          "--console"
+        ],
+        "options": {
+          "env": {
+            "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          }
+        },
+        "problemMatcher": [
+          {
+            "owner": "oakestra",
+            "pattern": {
+              "regexp": "^(?!)()()()$",
+              "file": 1,
+              "line": 2,
+              "message": 3
+            },
+            "background": {
+              "activeOnStart": true,
+              "beginsPattern": "^OAK_CONSOLE_STARTING",
+              "endsPattern": "^OAK_CONSOLE_READY"
+            }
+          }
+        ],
+        "isBackground": true,
+        "presentation": {
+          "reveal": "always",
+          "focus": false,
+          "panel": "dedicated",
+          "clear": true
+        }
+      },
+      {
+        "label": "OAK: build CLI NodeEngine",
+        "type": "process",
+        "command": "bash",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/build-cli.sh",
+          "NodeEngine"
+        ],
+        "problemMatcher": [
+          "$go"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "id": "labSshCredentials",
+        "type": "command",
+        "command": "oakestra.savedSshPasswords"
+      }
+    ]
+  }
+}

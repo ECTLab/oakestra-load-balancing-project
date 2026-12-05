@@ -1,0 +1,532 @@
+{
+  "date": "2026-12-06",
+  "project": "oakestra-load-balancing-project",
+  "source_application_changed": false,
+  "backend_debug_checks": [
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_resource_abstractor",
+      "passed": true,
+      "startup_breakpoint_line": 33,
+      "variables_inspected": true,
+      "http_breakpoint_line": 78,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_scheduler",
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "breakpoint_line": 20,
+      "stack_and_variables": true,
+      "continued": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_manager",
+      "passed": true,
+      "startup_breakpoint_line": 32,
+      "variables_inspected": true,
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "http_breakpoint_line": 29,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_addons_manager",
+      "passed": true,
+      "startup_breakpoint_line": 12,
+      "variables_inspected": true,
+      "http_breakpoint_line": 54,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_addons_monitor",
+      "passed": true,
+      "startup_breakpoint_line": 32,
+      "variables_inspected": true,
+      "continued_running": true,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_resource_abstractor",
+      "passed": true,
+      "startup_breakpoint_line": 33,
+      "variables_inspected": true,
+      "http_breakpoint_line": 78,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_scheduler",
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "breakpoint_line": 20,
+      "stack_and_variables": true,
+      "continued": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_manager",
+      "passed": true,
+      "startup_breakpoint_line": 32,
+      "variables_inspected": true,
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "http_breakpoint_line": 29,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_addons_manager",
+      "passed": true,
+      "startup_breakpoint_line": 12,
+      "variables_inspected": true,
+      "http_breakpoint_line": 54,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_addons_monitor",
+      "passed": true,
+      "startup_breakpoint_line": 32,
+      "variables_inspected": true,
+      "continued_running": true,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "jwt_generator",
+      "passed": true,
+      "startup_breakpoint_line": 28,
+      "variables_inspected": true,
+      "http_breakpoint_line": 40,
+      "http_status": 400,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "root_resource_abstractor",
+      "passed": true,
+      "startup_breakpoint_line": 33,
+      "variables_inspected": true,
+      "http_breakpoint_line": 78,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "root_scheduler",
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "breakpoint_line": 20,
+      "stack_and_variables": true,
+      "continued": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "system_manager",
+      "passed": true,
+      "startup_breakpoint_line": 36,
+      "variables_inspected": true,
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "http_breakpoint_line": 214,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "root_addons_manager",
+      "passed": true,
+      "startup_breakpoint_line": 12,
+      "variables_inspected": true,
+      "http_breakpoint_line": 54,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "marketplace_manager",
+      "passed": true,
+      "startup_breakpoint_line": 12,
+      "variables_inspected": true,
+      "http_breakpoint_line": 54,
+      "http_status": 200,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "root_addons_monitor",
+      "passed": true,
+      "startup_breakpoint_line": 32,
+      "variables_inspected": true,
+      "continued_running": true,
+      "original_restored": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "nodeengined",
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "breakpoint_line": 37,
+      "stack_and_variables": true,
+      "continued": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "nodeengined",
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "breakpoint_line": 37,
+      "stack_and_variables": true,
+      "continued": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "nodeengined",
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "breakpoint_line": 37,
+      "stack_and_variables": true,
+      "continued": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "nodeengined",
+      "native_stepping": true,
+      "step_into": true,
+      "step_over": true,
+      "step_out": true,
+      "application_source_unmodified": true,
+      "breakpoint_line": 37,
+      "stack_and_variables": true,
+      "continued": true
+    }
+  ],
+  "live_log_checks": [
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_manager",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 1,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_resource_abstractor",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_addons_manager",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_addons_monitor",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_scheduler",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_manager",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 1,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_resource_abstractor",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_addons_manager",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_addons_monitor",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "cluster_scheduler",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "system_manager",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 1,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "jwt_generator",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "root_resource_abstractor",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "root_addons_manager",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "root_addons_monitor",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "marketplace_manager",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "root_scheduler",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "nodeengined",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "nodeengined",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "nodeengined",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "component": "nodeengined",
+      "stdout": true,
+      "stderr": true,
+      "file_logs": 0,
+      "console_stopped_cleanly": true,
+      "service_not_restarted": true
+    }
+  ],
+  "cli_and_test_checks": [
+    {
+      "project": "oakestra-load-balancing-project",
+      "breakpoint_verified": true,
+      "stack_and_scopes": true,
+      "step_over": true,
+      "application_source_unmodified": true,
+      "target": "NodeEngine CLI status",
+      "exit_code": 0,
+      "worker_daemons_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "breakpoint_verified": true,
+      "stack_and_scopes": true,
+      "step_over": true,
+      "application_source_unmodified": true,
+      "target": "Go config tests",
+      "exit_code": 0,
+      "worker_daemons_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "breakpoint_verified": true,
+      "stack_and_scopes": true,
+      "step_over": true,
+      "application_source_unmodified": true,
+      "target": "NodeEngine CLI status",
+      "exit_code": 0,
+      "worker_daemons_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "breakpoint_verified": true,
+      "stack_and_scopes": true,
+      "step_over": true,
+      "application_source_unmodified": true,
+      "target": "NodeEngine CLI status",
+      "exit_code": 0,
+      "worker_daemons_not_restarted": true
+    },
+    {
+      "project": "oakestra-load-balancing-project",
+      "breakpoint_verified": true,
+      "stack_and_scopes": true,
+      "step_over": true,
+      "application_source_unmodified": true,
+      "target": "NodeEngine CLI status",
+      "exit_code": 0,
+      "worker_daemons_not_restarted": true
+    }
+  ],
+  "lifecycle_checks": [
+    {
+      "project": "core",
+      "role": "root",
+      "component": "root_scheduler",
+      "peer_release_preparation": true,
+      "debugger_breakpoints": true,
+      "background_task_ready": true,
+      "post_debug_restored_release": true,
+      "release_console": true,
+      "release_kept_running_after_stop": true
+    },
+    {
+      "project": "core",
+      "role": "root",
+      "component": "system_manager",
+      "peer_release_preparation": true,
+      "debugger_breakpoints": true,
+      "background_task_ready": true,
+      "post_debug_restored_release": true,
+      "release_console": true,
+      "release_kept_running_after_stop": true
+    }
+  ],
+  "windows_password_ssh_hosts_verified": 8,
+  "local_ui_credential_command_and_remote_task_passed": true,
+  "saved_password_default_yes_and_replace_tested": true,
+  "private_inventory_outside_git": true,
+  "no_real_server_addresses_or_passwords_in_this_guide": true,
+  "guide_markdown_count": 2,
+  "guide_powershell_count": 1,
+  "temporary_auth_extension_removed": true,
+  "scope": "Real backend breakpoint/variables and native stepping where supported; CLI/Go test debugging; live log transport; four representative multi-host Debug-to-Release lifecycles across the two projects. Tsung smoke targets the root documentation endpoint, not a microservice performance benchmark.",
+  "tsung": {
+    "generated_xml_from_laptop": true,
+    "completed_smoke_exit_code": 0,
+    "successful_http_200_requests": 11,
+    "custom_xml_and_query_escaping_tested": true,
+    "status_stop_and_result_fetch_tested": true,
+    "interrupted_run_exit_code": 130,
+    "interrupted_run_label_verified": true,
+    "result_archives_outside_git": true
+  },
+  "cached_daily_prepare_does_not_install_tools": true,
+  "ssh_host_key_verification_fallback_tested": true,
+  "redundant_command_activation_event_removed": true
+}
