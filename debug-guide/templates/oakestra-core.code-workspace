@@ -23,7 +23,8 @@
     "go.toolsEnvVars": {
       "GOWORK": "/opt/oakestra-dev/oakestra-load-balancing-project/debug-guide/.runtime/go.work"
     },
-    "debug.internalConsoleOptions": "openOnSessionStart"
+    "debug.internalConsoleOptions": "openOnSessionStart",
+    "oakestra.developmentWorkspace": true
   },
   "extensions": {
     "recommendations": [
@@ -305,8 +306,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer system_manager"
       },
       {
         "name": "OAK: cluster_manager \u2014 Release (no breakpoints)",
@@ -322,8 +324,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer cluster_manager"
       },
       {
         "name": "OAK: jwt_generator \u2014 Release (no breakpoints)",
@@ -339,8 +342,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer jwt_generator"
       },
       {
         "name": "OAK: root_resource_abstractor \u2014 Release (no breakpoints)",
@@ -356,8 +360,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer root_resource_abstractor"
       },
       {
         "name": "OAK: cluster_resource_abstractor \u2014 Release (no breakpoints)",
@@ -373,8 +378,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer cluster_resource_abstractor"
       },
       {
         "name": "OAK: root_addons_manager \u2014 Release (no breakpoints)",
@@ -390,8 +396,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer root_addons_manager"
       },
       {
         "name": "OAK: cluster_addons_manager \u2014 Release (no breakpoints)",
@@ -407,8 +414,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer cluster_addons_manager"
       },
       {
         "name": "OAK: root_addons_monitor \u2014 Release (no breakpoints)",
@@ -424,8 +432,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer root_addons_monitor"
       },
       {
         "name": "OAK: cluster_addons_monitor \u2014 Release (no breakpoints)",
@@ -441,8 +450,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer cluster_addons_monitor"
       },
       {
         "name": "OAK: marketplace_manager \u2014 Release (no breakpoints)",
@@ -458,8 +468,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer marketplace_manager"
       },
       {
         "name": "OAK: root_scheduler \u2014 Release (no breakpoints)",
@@ -475,8 +486,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer root_scheduler"
       },
       {
         "name": "OAK: cluster_scheduler \u2014 Release (no breakpoints)",
@@ -492,8 +504,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer cluster_scheduler"
       },
       {
         "name": "OAK: nodeengined \u2014 Release (no breakpoints)",
@@ -509,8 +522,9 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "SSHPASS": "${input:labRootPassword}"
-        }
+          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+        },
+        "postDebugTask": "OAK: stop Release viewer nodeengined"
       },
       {
         "name": "OAK: NodeEngine CLI status (worker; no daemon restart)",
@@ -526,14 +540,45 @@
         "outputMode": "remote",
         "console": "internalConsole",
         "debugAdapter": "dlv-dap"
+      },
+      {
+        "name": "OAK: Go demo (Debug)",
+        "type": "go",
+        "request": "launch",
+        "mode": "exec",
+        "program": "${workspaceFolder}/debug-guide/.runtime/go-demo-debug",
+        "cwd": "${workspaceFolder}/debug-guide/examples/go-demo",
+        "env": {
+          "GOWORK": "off"
+        },
+        "preLaunchTask": "OAK: build Go demo debug",
+        "noDebug": false,
+        "outputMode": "remote",
+        "console": "internalConsole",
+        "debugAdapter": "dlv-dap"
+      },
+      {
+        "name": "OAK: Go demo (Release; no breakpoints)",
+        "type": "go",
+        "request": "launch",
+        "mode": "exec",
+        "program": "${workspaceFolder}/debug-guide/.runtime/go-demo-release",
+        "cwd": "${workspaceFolder}/debug-guide/examples/go-demo",
+        "env": {
+          "GOWORK": "off"
+        },
+        "preLaunchTask": "OAK: build Go demo release",
+        "noDebug": true,
+        "outputMode": "remote",
+        "console": "internalConsole",
+        "debugAdapter": "dlv-dap"
       }
     ],
     "inputs": [
       {
-        "id": "labRootPassword",
-        "type": "promptString",
-        "description": "Root password for the Oakestra lab (not saved)",
-        "password": true
+        "id": "labSshCredentials",
+        "type": "command",
+        "command": "oakestra.savedSshPasswords"
       }
     ]
   },
@@ -1243,6 +1288,173 @@
         "args": [
           "${workspaceFolder}/debug-guide/helpers/linux/build-cli.sh",
           "NodeEngine"
+        ],
+        "problemMatcher": [
+          "$go"
+        ]
+      },
+      {
+        "label": "OAK: stop Release viewer system_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "system_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer cluster_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "cluster_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer jwt_generator",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "jwt_generator"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer root_resource_abstractor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "root_resource_abstractor"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer cluster_resource_abstractor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "cluster_resource_abstractor"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer root_addons_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "root_addons_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer cluster_addons_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "cluster_addons_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer root_addons_monitor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "root_addons_monitor"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer cluster_addons_monitor",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "cluster_addons_monitor"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer marketplace_manager",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "marketplace_manager"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer root_scheduler",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "root_scheduler"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer cluster_scheduler",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "cluster_scheduler"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: stop Release viewer nodeengined",
+        "type": "process",
+        "command": "python3",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/console.py",
+          "stop",
+          "nodeengined"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "OAK: build Go demo debug",
+        "type": "process",
+        "command": "bash",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/build-demo.sh",
+          "debug"
+        ],
+        "problemMatcher": [
+          "$go"
+        ]
+      },
+      {
+        "label": "OAK: build Go demo release",
+        "type": "process",
+        "command": "bash",
+        "args": [
+          "${workspaceFolder}/debug-guide/helpers/linux/build-demo.sh",
+          "release"
         ],
         "problemMatcher": [
           "$go"
