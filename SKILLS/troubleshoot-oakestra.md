@@ -709,9 +709,16 @@ See the debugging and recovery sections in [`debug-guide/README.md`](../debug-gu
 Debugger listeners use loopback host ports (Python 5678/5679
 and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
 environment snapshots/recovery state live in `/root/.cache/oakestra-debug/`.
-The companion network change is limited to NetManager's existing random-choice
-point: `balancing.Default.Select` calls the `Random` class. Root/cluster managers,
-Resolver lifecycle and startup algorithm/environment selection are unchanged.
+The companion networking repository keeps `balancing.Default.Select` using Random
+and adds empty HALO control hooks. On MQTT connection, NetManager sends `{}` on
+`nodes/<worker>/net/balancing/report`. The cluster reuses its root HTTP address
+for `POST /api/net/balancing/report` with registered cluster identity and an empty
+summary; the returned empty output goes back through the same cluster MQTT client
+on `nodes/<worker>/net/balancing/update`. No new port, database schema or core
+resource message is involved. Check cluster/root logs for rejected registration
+or bounded HTTP timeout. These hooks do not measure or optimize anything yet.
+The exact execution and debug points are in the companion network guide.
+Resolver lifecycle and startup algorithm/environment selection remain unchanged.
 The underlying `manager.py restore NAME` and `worker.py restore` actions remain
 available for low-level recovery after terminating the selected debugger.
 
