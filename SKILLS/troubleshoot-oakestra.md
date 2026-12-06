@@ -709,12 +709,9 @@ See the debugging and recovery sections in [`debug-guide/README.md`](../debug-gu
 Debugger listeners use loopback host ports (Python 5678/5679
 and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
 environment snapshots/recovery state live in `/root/.cache/oakestra-debug/`.
-The companion network project now has class-registration hooks. Its optional
-startup selectors are `OAK_ROOT_ALGORITHM` and `OAK_CLUSTER_ALGORITHM`
-(`passthrough`), and `OAK_EDGE_ALGORITHM` (`random`). An unknown selected name is
-a configuration/registration error; inspect the owning process's environment
-and available classes rather than changing database fields. These selectors
-belong to the network managers/NetManager, not the core placement scheduler.
+The companion network change is limited to NetManager's existing random-choice
+point: `balancing.Default.Select` calls the `Random` class. Root/cluster managers,
+Resolver lifecycle and startup algorithm/environment selection are unchanged.
 The underlying `manager.py restore NAME` and `worker.py restore` actions remain
 available for low-level recovery after terminating the selected debugger.
 
