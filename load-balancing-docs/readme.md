@@ -78,3 +78,20 @@ Section names below are English translations of the bundled headings. Labels are
 | CPU allocation and linear-capacity inputs | [Linear capacity estimation from CPU consumption](latex-reference/method-cluster.tex#L8) (method-cluster.tex:8) | `eq:container-utilization`, `eq:cpu-linear-capacity` |
 | Destination counting and queue inputs | [Request counts from all sources](latex-reference/method-cluster.tex#L33) (method-cluster.tex:33) | `eq:all-source-observation` |
 | Destination counting and queue inputs | [Fixed path cost and container queue observation](latex-reference/method-cluster.tex#L92) (method-cluster.tex:92) | `eq:queue-measurement` |
+
+## Existing algorithm-class standard
+
+This repository already has a class-like Go interface for placement. It is kept intact; the traffic-balancing registry is owned by the network project. No new scheduler algorithm, resource struct, database field, NodeEngine telemetry field or second scheduler-dispatch framework is introduced in this phase.
+
+| Responsibility | Existing file | Contract |
+|---|---|---|
+| Algorithm interface | [placement.go](../scheduler/calculate/schedulers/placement/placement.go) | `placement.Algorithm[J, C]` |
+| One implementation | [cpumemfit.go](../scheduler/calculate/schedulers/cpumemfit/cpumemfit.go) | A `Scheduler` value implements `JobData()` and `Calculate(job, candidates)` |
+| Selected object | [tasks.go](../scheduler/cmd/tasks.go) | `activeScheduler` |
+| Shared invocation | [scheduling.go](../scheduler/calculate/scheduling.go) | `PerformSchedulingRequest` obtains candidates and calls `algorithm.Calculate` |
+
+To add a placement method, put its implementation in its own scheduler package and implement these two methods. Reuse the existing resource type when its fields are sufficient. Select the object with the import and `activeScheduler` binding in `tasks.go`; retain the common request/response path. Root and cluster use the same scheduler binary with their existing role environment.
+
+The class receives a job and candidates already collected by Oakestra and returns the chosen candidate or an error. HTTP/Redis handling, resource retrieval and deployment remain in the shared code. Numerical implementation details belong in the class, rather than in request handlers. A field needed by a later algorithm must not be added implicitly to the current resource contract.
+
+Use the existing root/cluster scheduler Debug and Release profiles described in the [development manual](../debug-guide/README.md#12-algorithm-classes-and-reboot-checks). The [network class standard](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/load-balancing-docs/readme.md#implemented-algorithm-class-standard) covers the root/cluster network managers and source-edge NetManager; those classes do not belong in NodeEngine or this placement scheduler.
