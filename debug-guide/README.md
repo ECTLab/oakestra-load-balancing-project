@@ -240,3 +240,29 @@ curl http://localhost:18080/debug-demo
 F11 enters `calculate`; use F10 until `adjusted` is 5, then Shift+F11 to return. Watch `result` change from 10 to 11, then Continue to receive `{"result":11}`. Each curl repeats the handler in the same session. Edit/save the example and press Ctrl+Shift+F5 to rebuild and run it from the beginning. Select **OAK: Go demo (Release; no breakpoints)** and use Ctrl+Shift+F5 to switch to a fresh normal run. This localhost-only example runs on the selected Linux host; it does not replace an Oakestra service. Stop it with Shift+F5 when finished. The actual Go daemons remain available in their worker profiles; the core scheduler profiles are Go as well.
 
 Go extension reference: [Debugging Go programs](https://github.com/golang/vscode-go/blob/master/docs/debugging.md).
+
+## 12. Algorithm classes and reboot checks
+
+The [existing placement-class contract](../load-balancing-docs/readme.md#existing-algorithm-class-standard) is already implemented in this repository. Its shared call is `algorithm.Calculate(job, candidates)` in `scheduler/calculate/scheduling.go`; `scheduler/cmd/tasks.go` selects `activeScheduler`. Keep a new placement method in its own class/package and reuse current resource types in this phase.
+
+To debug the currently selected method, open the intended root or cluster host, choose its `root_scheduler` or `cluster_scheduler` Debug profile, and set a breakpoint in that scheduler class's `Calculate` method. Startup alone does not call `Calculate`; it needs a real scheduling request. The worker `nodeengined` profiles concern NodeEngine, not the network root/cluster balancing classes. Those classes and their isolated test profiles live in the networking project. Section 11 provides a standalone Go exercise when no deployment request is available.
+
+Choose the component's Release profile and use Ctrl+Shift+F5 for a fresh run without breakpoint stops. All other layers are prepared in source Release automatically. Do not use Debug timings as performance results.
+
+Before a server reboot, stop an active real-component debugger with Shift+F5 and wait for its restore task. After reboot, allow root and cluster initialization and worker registration to finish. From the appropriate remote host, check:
+
+```bash
+# Root/cluster controller:
+docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+
+# Worker:
+systemctl is-active nodeengine netmanager
+```
+
+Run the existing project launcher again and reuse the saved password. Cached Go, Delve, Python environments, VS Code Server and extensions remain installed. Use `Provision` for a new/unprepared host rather than routine restarts. F5 rebuilds/deploys the selected component; it does not reboot Linux. If an interrupted debug session needs recovery, use the owning component's restore helper from section 9. Do not clear MongoDB to recover a debugging session.
+
+Source redeployment requires the normal MongoDB, Redis and MQTT dependencies. Their intended long-running containers need an `always` or `unless-stopped` restart policy for host reboots. If an intended base container is stopped or still Created, inspect it and start that existing container without recreating its data/volumes. Stopped `.before-oak-*` containers are intentional backups; leave them stopped.
+
+The old lab unit `oakestra-lab.service` must stay disabled in source development mode. Its `oak-boot` script can replay the stock installer about two minutes after boot, stop databases and conflict with source containers. `Provision` recognizes and disables this specific legacy unit, recording its previous state under `~/.cache/oakestra-debug/legacy-boot/`; other services are left alone. Source containers and worker systemd units provide automatic startup. Do not run the stock installer over this environment.
+
+For load generation, use section 7 to start a new Tsung/tmux run and fetch its results after the host returns.
