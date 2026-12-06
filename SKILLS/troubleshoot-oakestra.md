@@ -673,8 +673,13 @@ docker buildx version
 The lab's source workspaces are under `/opt/oakestra-dev/`. Follow
 [`debug-guide/README.md`](../debug-guide/README.md) for the supported launch flow.
 On Windows, `debug-guide/Develop.ps1` uses isolated editor settings/extensions
-and opens a generated workspace for the selected host role. Workspace preparation
-does not restart services; F5 runs the deployment/debug workflow.
+and opens a generated workspace for the selected host role. Bare invocation offers
+action/host/component/mode menus; Enter uses the displayed default. `-Interactive`
+asks for omitted settings; `-NonInteractive` requires usable saved credentials
+and rejects invalid selections before SSH. Component choices come from this
+project's role-filtered manifests. Connection failures do not automatically replay
+remote deployment/load commands. Workspace preparation does not restart services;
+F5 runs the deployment/debug workflow.
 Ctrl+Shift+F5 / `OAK: Rebuild and Run Again` saves files, stops the previous
 session, waits for its cleanup, then starts the selected Debug/Release profile
 with deployment again. Stop a real-component debugger and wait for restoration
