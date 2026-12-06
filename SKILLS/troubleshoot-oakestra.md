@@ -710,7 +710,8 @@ Debugger listeners use loopback host ports (Python 5678/5679
 and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
 environment snapshots/recovery state live in `/root/.cache/oakestra-debug/`.
 The companion networking repository keeps `balancing.Default.Select` using Random
-and adds empty HALO control hooks. On MQTT connection, NetManager sends `{}` on
+and adds empty HALO control hooks. After its existing subnetwork registration and
+environment setup, NetManager sends `{}` on
 `nodes/<worker>/net/balancing/report`. The cluster reuses its root HTTP address
 for `POST /api/net/balancing/report` with registered cluster identity and an empty
 summary. HTTP returns a receipt (`202`); the root sends its empty result in a
