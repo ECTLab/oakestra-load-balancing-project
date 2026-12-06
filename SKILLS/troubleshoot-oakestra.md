@@ -680,6 +680,9 @@ and rejects invalid selections before SSH. Component choices come from this
 project's role-filtered manifests. Connection failures do not automatically replay
 remote deployment/load commands. Workspace preparation does not restart services;
 F5 runs the deployment/debug workflow.
+The guide exposes real service/CLI profiles only. Application load is generated
+on the load-generator server; no practice program or synthetic algorithm payload
+is inserted. NetManager's `Pick` needs a new flow through its service-VIP path.
 Ctrl+Shift+F5 / `OAK: Rebuild and Run Again` saves files, stops the previous
 session, waits for its cleanup, then starts the selected Debug/Release profile
 with deployment again. Stop a real-component debugger and wait for restoration

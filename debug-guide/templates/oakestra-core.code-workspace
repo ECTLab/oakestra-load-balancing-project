@@ -94,17 +94,6 @@
         "console": "internalConsole"
       },
       {
-        "name": "OAK: Go config tests (no service restart)",
-        "type": "go",
-        "request": "launch",
-        "mode": "test",
-        "program": "${workspaceFolder}/go_node_engine/config",
-        "cwd": "${workspaceFolder}/go_node_engine",
-        "showLog": true,
-        "outputMode": "remote",
-        "console": "internalConsole"
-      },
-      {
         "name": "OAK: jwt_generator (F5 redeploy + attach)",
         "type": "debugpy",
         "request": "attach",
@@ -537,38 +526,6 @@
           "status"
         ],
         "preLaunchTask": "OAK: build CLI NodeEngine",
-        "outputMode": "remote",
-        "console": "internalConsole",
-        "debugAdapter": "dlv-dap"
-      },
-      {
-        "name": "OAK: Go demo (Debug)",
-        "type": "go",
-        "request": "launch",
-        "mode": "exec",
-        "program": "${workspaceFolder}/debug-guide/.runtime/go-demo-debug",
-        "cwd": "${workspaceFolder}/debug-guide/examples/go-demo",
-        "env": {
-          "GOWORK": "off"
-        },
-        "preLaunchTask": "OAK: build Go demo debug",
-        "noDebug": false,
-        "outputMode": "remote",
-        "console": "internalConsole",
-        "debugAdapter": "dlv-dap"
-      },
-      {
-        "name": "OAK: Go demo (Release; no breakpoints)",
-        "type": "go",
-        "request": "launch",
-        "mode": "exec",
-        "program": "${workspaceFolder}/debug-guide/.runtime/go-demo-release",
-        "cwd": "${workspaceFolder}/debug-guide/examples/go-demo",
-        "env": {
-          "GOWORK": "off"
-        },
-        "preLaunchTask": "OAK: build Go demo release",
-        "noDebug": true,
         "outputMode": "remote",
         "console": "internalConsole",
         "debugAdapter": "dlv-dap"
@@ -1435,30 +1392,6 @@
           "nodeengined"
         ],
         "problemMatcher": []
-      },
-      {
-        "label": "OAK: build Go demo debug",
-        "type": "process",
-        "command": "bash",
-        "args": [
-          "${workspaceFolder}/debug-guide/helpers/linux/build-demo.sh",
-          "debug"
-        ],
-        "problemMatcher": [
-          "$go"
-        ]
-      },
-      {
-        "label": "OAK: build Go demo release",
-        "type": "process",
-        "command": "bash",
-        "args": [
-          "${workspaceFolder}/debug-guide/helpers/linux/build-demo.sh",
-          "release"
-        ],
-        "problemMatcher": [
-          "$go"
-        ]
       }
     ],
     "inputs": [
