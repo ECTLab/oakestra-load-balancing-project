@@ -679,6 +679,14 @@ Ctrl+Shift+F5 / `OAK: Rebuild and Run Again` saves files, stops the previous
 session, waits for its cleanup, then starts the selected Debug/Release profile
 with deployment again. Stop a real-component debugger and wait for restoration
 before rebooting; a paused cluster manager can hold up worker registration.
+If source services work immediately after reboot but databases disappear about
+two minutes later, check `journalctl -b -u oakestra-lab.service`. The legacy
+`oak-boot` replay can run the stock Compose stack against stopped backup
+containers and conflict with source services. Keep this known legacy unit
+disabled in source development mode; `debug-guide` provisioning checks its
+identity and saves its prior state before disabling it. Check existing containers
+and volumes before recovery; do not reset MongoDB.
+
 Containers labelled `oak.source=true` are source Release services;
 `oak.debug=true` identifies the selected debugger. Stopped
 `*.before-oak-source` and `*.before-oak-debug` containers are intentional backups,
