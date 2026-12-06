@@ -713,8 +713,10 @@ The companion networking repository keeps `balancing.Default.Select` using Rando
 and adds empty HALO control hooks. On MQTT connection, NetManager sends `{}` on
 `nodes/<worker>/net/balancing/report`. The cluster reuses its root HTTP address
 for `POST /api/net/balancing/report` with registered cluster identity and an empty
-summary; the returned empty output goes back through the same cluster MQTT client
-on `nodes/<worker>/net/balancing/update`. No new port, database schema or core
+summary. HTTP returns a receipt (`202`); the root sends its empty result in a
+separate POST to the cluster `/api/net/balancing/update`. The cluster queues the
+receive callback and forwards through its existing MQTT client on
+`nodes/<worker>/net/balancing/update` to IDs in the existing node registry. No new port, database schema or core
 resource message is involved. Check cluster/root logs for rejected registration
 or bounded HTTP timeout. These hooks do not measure or optimize anything yet.
 The exact execution and debug points are in the companion network guide.
