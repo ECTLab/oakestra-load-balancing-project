@@ -700,6 +700,15 @@ Containers labelled `oak.source=true` are source Release services;
 `*.before-oak-source` and `*.before-oak-debug` containers are intentional backups,
 not extra failed services. Do not start them or use `--remove-orphans` as a fix.
 
+A component build/check must pass before its container is stopped, renamed or
+recreated. Go binaries are built first. Python source is compiled with the
+deployment interpreter; Net's selected Python algorithm is also checked against
+its existing protocol for missing/duplicate methods and incompatible arguments.
+`OAK_ERROR path:line:column: message` links Debug-task failures into Problems.
+Project workspaces use `debug.onTaskErrors=abort`. Fix the source before retrying;
+do not reinstall dependencies or suppress the error. The validation container
+has no network or published ports and never starts the application entry point.
+
 The launch coordinator prepares ordinary peer releases and deploys the selected
 component. It preserves tracked peer debug sessions and skips health waits on
 their possibly paused APIs. Use `Develop.ps1 -NewWindow` for separate component
