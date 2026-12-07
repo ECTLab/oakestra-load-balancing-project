@@ -700,9 +700,14 @@ Containers labelled `oak.source=true` are source Release services;
 `*.before-oak-source` and `*.before-oak-debug` containers are intentional backups,
 not extra failed services. Do not start them or use `--remove-orphans` as a fix.
 
-The launch coordinator prepares ordinary peer releases, then attaches only the
-selected component. Debug output is redirected to Debug Console; the prelaunch
-task also follows container/file/systemd logs. Use the owning project's
+The launch coordinator prepares ordinary peer releases and deploys the selected
+component. It preserves tracked peer debug sessions and skips health waits on
+their possibly paused APIs. Use `Develop.ps1 -NewWindow` for separate component
+windows; start receiving managers before worker startup. One worker debugger
+owns preparation of its paired daemons, so do not debug both on the same worker.
+An interrupted peer owner needs its component-specific restore before retrying.
+Debug output is redirected to Debug Console; the prelaunch task also follows
+container/file/systemd logs. Use the owning project's
 `console.py restore NAME` to stop its log watcher and restore Release after an
 interrupted session. Stopping a Release console leaves the service running.
 See the debugging and recovery sections in [`debug-guide/README.md`](../debug-guide/README.md).

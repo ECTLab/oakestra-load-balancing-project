@@ -74,7 +74,7 @@ Use saved root password for <alias> [<address>]? [Y/n]:
 
 Press **Enter** for Yes. Answer **N** to enter and replace that host's password. Passwords are separate for each address and never stored in a Markdown file, workspace, command-line argument or Linux configuration file. The local UI extension supplies them to the F5 deployment task in memory. No SSH login key is installed and the servers' authentication method is unchanged.
 
-Remote SSH and F5 do not ask for the same saved passwords again. Workspace Trust or a newly changed SSH host key is a separate editor/host-verification decision. The launcher reuses the Oakestra window; it does not create a new window for each authentication step or close unrelated VS Code windows.
+Remote SSH and F5 do not ask for the same saved passwords again. Workspace Trust or a newly changed SSH host key is a separate editor/host-verification decision. The launcher reuses the Oakestra window by default. Add `-NewWindow` to keep another host/component open in a separate Oakestra window. Authentication does not create extra windows, and unrelated VS Code windows are left open.
 
 Running the launcher with no arguments starts a guided menu: **Action → Server → Component → Debug/Release**. Enter a listed number or name; press **Enter** to accept the displayed `[default]`. Invalid menu input is retried. The component list comes from this repository's manifests and is filtered by the selected host's role, so adding inventory hosts does not require editing the launcher. **Ctrl+C** cancels.
 
@@ -90,6 +90,7 @@ Running the launcher with no arguments starts a guided menu: **Action → Server
 | XML output / Run ID | Unique private XML path / unique run name; Enter keeps the generated value. Existing output files are protected; overwrite defaults to No. |
 | `InventoryPath` | `%LOCALAPPDATA%\Oakestra\Lab\inventory.json`; use `Configure` to edit the private inventory, or supply a different private path. |
 | `NoOpen` | Off; the guided Open flow asks whether to open VS Code, default Yes. `Check` never opens it. |
+| `NewWindow` | Off; reuse the editor window. Add this switch for separate concurrent host/component windows. |
 | `ForceSetup` | Off; the guided refresh question defaults to No and reuses the cached editor. |
 | `Edit` | Off for an explicit Configure command; the guided Configure flow offers Notepad with default Yes. |
 | Saved password / new host key | Reuse password: Yes. Trust a newly reviewed host key: No. |
@@ -122,7 +123,7 @@ For an invalid component or host-role mismatch, the launcher offers the valid ch
 3. Set a breakpoint on an executable statement and press **F5**.
 4. Enter the saved-password reuse answer only in the laptop launcher; the deployment task receives its credentials automatically.
 
-F5 prepares root, clusters and workers in dependency order. Running peer releases with unchanged source are reused. Changed/stopped peers are rebuilt or started from their own checkouts. Only the selected target runs under its debugger. This does not copy edited source from one server to another; use Git when the same change must run elsewhere.
+F5 prepares root, clusters and workers in dependency order, then deploys the selected target. Running peer releases with unchanged source are reused; changed/stopped releases are rebuilt or started from their own checkouts. Existing tracked peer debuggers are preserved, including a peer paused at a breakpoint; preparation skips its API health wait. Open separate windows with `-NewWindow` to debug different components together. Do not launch two sessions for the same component, or both worker daemons on one worker: worker preparation coordinates that pair. An interrupted peer debugger must be restored using section 9. Source edits are not copied between servers; use Git when the same change must run elsewhere.
 
 | Key or view | Use |
 |---|---|
@@ -228,6 +229,8 @@ The private inventory, SSH keys, passwords and live workload files must never be
 
 
 ## 10. Debug the real Python services
+
+For concurrent components, open each with `Develop.ps1 -Action Open -HostAlias <alias> -Component <component> -Mode Debug -NewWindow` (replace the placeholders). Start the root receiver first, then its cluster receiver, then the worker. Existing tracked peer debug sessions are preserved by later F5 preparations. Keep startup APIs available until registration finishes. Use a receiver breakpoint in each process; F11 cannot step across a server boundary. The three HALO routing classes and their exact breakpoint walkthrough belong to the companion network project, not this project.
 
 Open the intended host/component with `Develop.ps1`. Choose its ordinary Debug profile, place a breakpoint in the existing startup code or the relevant API/MQTT handler, then press F5. No temporary function or sample payload needs to be added. Inspect the actual request, deployment or resource data received by that process. Use F10/F11/Shift+F11 to step and F5 to continue.
 
