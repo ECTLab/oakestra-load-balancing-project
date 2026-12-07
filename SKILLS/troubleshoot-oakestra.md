@@ -723,8 +723,12 @@ interrupted session. Stopping a Release console leaves the service running.
 For the companion NetManager debugger, the shared worker helper starts the
 required NodeEngine peer as soon as the registration socket is ready, even
 if NodeEngine was previously inactive. Waiting for the debugger is not
-limited to one minute. The first report follows the completed NodeEngine
-HTTP registration response, so a report breakpoint cannot delay that ACK.
+limited to one minute. The worker algorithm loop starts after the completed
+NodeEngine HTTP registration response, so a report breakpoint cannot delay that ACK. Worker,
+cluster and root routing classes own independent control timers (five-second
+defaults) in the companion Net repository. Python receivers coalesce pending
+reports per sender; downward root updates remain event-driven. Core NodeEngine
+resource reporting and placement-scheduler contracts are unchanged.
 If the debug target exits without its postDebugTask, the worker helper
 restores saved service states and ends the old prelaunch task. A paused
 debug target is still alive. Inspect

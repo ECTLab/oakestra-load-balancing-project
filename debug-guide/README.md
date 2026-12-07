@@ -1,10 +1,10 @@
 # Oakestra core: complete remote development manual
 
-[فارسی](README.fa.md)
-
 This is the single English manual for this project's development environment. Run every Windows command below from this repository's root. Application source stays on Linux; the laptop provides VS Code, a password store and the launcher. Debug, Release and Tsung run on the selected Linux hosts.
 
 This repository owns orchestration, placement and NodeEngine. The networking algorithm, network service managers and worker NetManager belong to the separate network repository.
+
+The companion Net repository owns the worker/cluster/root routing classes and their independent periodic cycles. Its [class lifecycle and L3 selection guide](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/debug-guide/README.md#10-three-layer-algorithms-timers-and-breakpoints) describes the implemented empty control loops. Core placement and resource reporting keep their existing execution paths.
 
 ## 1. Prepare the laptop and private inventory
 
