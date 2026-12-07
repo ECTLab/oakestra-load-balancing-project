@@ -24,7 +24,8 @@
       "GOWORK": "/opt/oakestra-dev/oakestra-load-balancing-project/debug-guide/.runtime/go.work"
     },
     "debug.internalConsoleOptions": "openOnSessionStart",
-    "oakestra.developmentWorkspace": true
+    "oakestra.developmentWorkspace": true,
+    "debug.onTaskErrors": "abort"
   },
   "extensions": {
     "recommendations": [
@@ -750,16 +751,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -789,16 +792,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -828,16 +833,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -867,16 +874,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -906,16 +915,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -945,16 +956,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -984,16 +997,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -1023,16 +1038,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -1062,16 +1079,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -1101,16 +1120,18 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
           }
         ],
         "isBackground": true,
@@ -1140,16 +1161,25 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
+          },
+          {
+            "base": "$go",
+            "fileLocation": [
+              "relative",
+              "${workspaceFolder}/scheduler"
+            ]
           }
         ],
         "isBackground": true,
@@ -1179,16 +1209,25 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
+          },
+          {
+            "base": "$go",
+            "fileLocation": [
+              "relative",
+              "${workspaceFolder}/scheduler"
+            ]
           }
         ],
         "isBackground": true,
@@ -1218,16 +1257,25 @@
           {
             "owner": "oakestra",
             "pattern": {
-              "regexp": "^(?!)()()()$",
+              "regexp": "^OAK_ERROR (.+):([0-9]+):([0-9]+): (.*)$",
               "file": 1,
               "line": 2,
-              "message": 3
+              "column": 3,
+              "message": 4
             },
             "background": {
               "activeOnStart": true,
               "beginsPattern": "^OAK_CONSOLE_STARTING",
               "endsPattern": "^OAK_CONSOLE_READY"
-            }
+            },
+            "fileLocation": "absolute"
+          },
+          {
+            "base": "$go",
+            "fileLocation": [
+              "relative",
+              "${workspaceFolder}/go_node_engine"
+            ]
           }
         ],
         "isBackground": true,
