@@ -700,7 +700,8 @@ Containers labelled `oak.source=true` are source Release services;
 `*.before-oak-source` and `*.before-oak-debug` containers are intentional backups,
 not extra failed services. Do not start them or use `--remove-orphans` as a fix.
 
-A component build/check must pass before its container is stopped, renamed or
+The selected component is checked before any peer preparation. Every component
+build/check must pass before its container is stopped, renamed or
 recreated. Go binaries are built first. Python source is compiled with the
 deployment interpreter; Net's selected Python algorithm is also checked against
 its existing protocol for missing/duplicate methods and incompatible arguments.
