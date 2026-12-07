@@ -715,11 +715,21 @@ component. It preserves tracked peer debug sessions and skips health waits on
 their possibly paused APIs. Use `Develop.ps1 -NewWindow` for separate component
 windows; start receiving managers before worker startup. One worker debugger
 owns preparation of its paired daemons, so do not debug both on the same worker.
-An interrupted peer owner needs its component-specific restore before retrying.
+An interrupted peer owner that remains after cleanup needs its component-specific restore before retrying.
 Debug output is redirected to Debug Console; the prelaunch task also follows
 container/file/systemd logs. Use the owning project's
 `console.py restore NAME` to stop its log watcher and restore Release after an
 interrupted session. Stopping a Release console leaves the service running.
+For the companion NetManager debugger, the shared worker helper starts the
+required NodeEngine peer as soon as the registration socket is ready, even
+if NodeEngine was previously inactive. Waiting for the debugger is not
+limited to one minute. The first report follows the completed NodeEngine
+HTTP registration response, so a report breakpoint cannot delay that ACK.
+If the debug target exits without its postDebugTask, the worker helper
+restores saved service states and ends the old prelaunch task. A paused
+debug target is still alive. Inspect
+`~/.cache/oakestra-debug/<repository>/worker-resume.log` for helper errors;
+use component-specific recovery only if ownership remains.
 See the debugging and recovery sections in [`debug-guide/README.md`](../debug-guide/README.md).
 Debugger listeners use loopback host ports (Python 5678/5679
 and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
