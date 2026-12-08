@@ -316,7 +316,7 @@ deploy a native containerd service with a positive integer `Vcpus` and existing
 `Env` entry `HALO_OBSERVATIONS_PATH=/run/halo/observations.json`, and have that
 application atomically write real cumulative counters. Without an instrumented
 container the collector still runs, but no CPU/request window is fabricated.
-The Net project's single-file HTTP test and Tsung walkthrough provide a real
+The Net project's archived HTTP test and Tsung walkthrough provide a real
 workload. Do not add sample fields to runtime reports merely to trigger a
 breakpoint.
 
@@ -348,12 +348,12 @@ live program output remains in Debug Console/service log terminals.
 | `go_node_engine/virtualization/internal/containerd/HALOMetrics.go` | Opt-in quota admission, parent-budget checks and actual provider/cgroup reads. |
 | `go_node_engine/virtualization/internal/containerd/ContainersManagement.go` | Minimal optional reserve/release and CPU-quota deployment hook. |
 | `go_node_engine/internal/daemon/nodeengined.go` | Start collection after worker identity/MQTT initialization. |
-| Adjacent Go tests | Counter reset, missing fields, allocation, queue/source accounting and callback failures. |
+| Dedicated Go regression sources, removed after verification | External test copies cover counter reset, missing fields, allocation, queue/source accounting and callback failures. |
 
 The general service/resource structs, databases, Core manager APIs and placement
 scheduler algorithms are unchanged. Legacy two-second resource monitoring stays
 separate. The debug helper changes are `manager.py`, `lab-run.py`, `worker.py`
-and their two regression-test files under `debug-guide/helpers/linux`; they are
+under `debug-guide/helpers/linux`; their regression sources now live outside the code repository. They are
 committed separately from production code. `SKILLS/troubleshoot-oakestra.md`
 tracks the new optional measurement failure modes.
 

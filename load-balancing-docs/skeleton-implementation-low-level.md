@@ -18,7 +18,7 @@ Read [algorithm.md](algorithm.md) for units/accounting and the
 | [containerd/ContainersManagement.go](../go_node_engine/virtualization/internal/containerd/ContainersManagement.go) | Minimal deployment hook: reserve/release and optional OCI CPU quota for opt-in services. |
 | [daemon/nodeengined.go](../go_node_engine/internal/daemon/nodeengined.go) | Start the independent collector after existing MQTT/worker identity initialization. |
 
-Tests live beside the corresponding Go implementations. Root/cluster Core
+Dedicated HALO regressions were moved outside this code repository after verification; upstream tests remain. Root/cluster Core
 Python services, scheduling classes, database schemas and legacy resource
 messages are not extended for this routing method.
 
@@ -84,8 +84,8 @@ required numeric fields or null values are invalid; they are not treated as
 zero. Queue fields must be a consistent optional pair. Count/timestamp/finite
 checks also run when forming the window.
 
-The single real test application lives in the companion network project's
-`debug-guide/examples/halo-service.go`. It emits events from actual HTTP work;
+The [archived real HTTP test application](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/842768b7df7fec1dabec0b9014578a439baf16a0/debug-guide/examples/halo-service.go)
+is available from the companion project history; retrieve it outside the checkout. It emits events from actual HTTP work;
 its counters are not production fallback data. Other applications need an
 equivalent real provider before opting in.
 
@@ -161,8 +161,10 @@ Core change; implement its worker/cluster/root classes in the Net project.
 
 ## Verification and academic references
 
-From `go_node_engine`, run tests for `jobs`, `mqtt`, `virtualization` and
-`virtualization/internal/containerd`, then build `./cmd/...`. The debug helpers
+From `go_node_engine`, build with `go build ./...` and run the existing upstream
+tests where applicable. Dedicated jobs/provider regressions and helper tests
+were replayed from their separate private directory before being removed from
+the current code tree. The debug helpers
 build before replacing the running worker. See the
 [development manual](../debug-guide/README.md) for exact live breakpoints and
 the dated test scope.

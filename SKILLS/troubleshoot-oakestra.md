@@ -791,7 +791,8 @@ monitoring is unchanged and does not substitute for container measurements.
 Telemetry reuses `nodes/<worker-id>/net/balancing/report` on the existing MQTT
 connection. It adds no production listener or database collection. The companion
 network project must run the compatible HALO classes. See that project's
-`debug-guide/README.md` for the one-file instrumented test application and use
+`debug-guide/README.md` for retrieving the archived instrumented test application
+into a private directory outside the checkout, and use
 this project's `load-balancing-docs` for its local implementation contract.
 
 ## STEP 14 — Log Deep Dive for Specific Issues

@@ -491,5 +491,27 @@
     "real_telemetry_sent_on_existing_topic": true,
     "raw_cpu_and_request_windows_stayed_inside_the_owning_cluster": true,
     "network_implementation": "https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/load-balancing-docs/readme.md"
-  }
+  },
+  "organization_history": [
+    {
+      "date": "2026-12-08",
+      "action": "Keep production code and validation; move owned test/example files outside both code repositories after verification.",
+      "dedicated_test_sources_currently_in_code_tree": false,
+      "removed_owned_files": [
+        "go_node_engine/jobs/HALOTelemetryCollector_test.go",
+        "go_node_engine/virtualization/internal/containerd/HALOMetrics_test.go",
+        "debug-guide/helpers/linux/tests/test_preflight.py",
+        "debug-guide/helpers/linux/tests/test_worker_ownership.py"
+      ],
+      "worker_layout": "Telemetry remains in Core NodeEngine; its production collector, reader and publisher are unchanged.",
+      "external_regressions_passed": {
+        "cluster_tests": 36,
+        "root_tests": 20,
+        "debug_helper_tests_per_project": 26,
+        "linux_module_builds": true,
+        "go_concurrency_race_test": true,
+        "actual_loopback_icmp": true
+      }
+    }
+  ]
 }
