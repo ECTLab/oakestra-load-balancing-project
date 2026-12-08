@@ -1,6 +1,7 @@
 # HALO measurement support in the Core project
 
-This repository supplies real request and whole-container CPU observations to
+This repository owns all HALO worker telemetry: real request/queue observations,
+whole-container CPU and independent destination-host pings. It sends one report to
 the existing cluster network manager. The routing classes, base-cost solve,
 root spare-capacity split and WRR belong to the
 [network project](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/load-balancing-docs/readme.md).
@@ -10,7 +11,8 @@ The installed collector is optional per container. Native containerd services
 opt in with `HALO_OBSERVATIONS_PATH=/run/halo/observations.json` in the existing
 service `Env` and a positive integer `Vcpus`. The application writes actual
 cumulative request counters there. NodeEngine verifies the CPU allocation,
-differences observations into five-second windows and publishes through its
+differences observations into five-second windows, attaches fresh cached pings
+and publishes through its
 existing MQTT client. No database schema or general service struct is extended.
 
 | Read next | Content |
@@ -24,6 +26,16 @@ The [bundled LaTeX](latex-reference/chapter3.tex) is the shared academic source;
 the English guides state the Core contract without requiring it. Use only the
 base cost variant. No histogram objective or background load between services
 is collected or added.
+
+## One telemetry class
+
+[balancing/halo_telemetry.go](../go_node_engine/balancing/halo_telemetry.go)
+contains `HaloTelemetry`: sampling, counter deltas, ping targets/cache, independent
+ping scheduling and bounded upward sending. Its DTOs are in
+[balancing/types.go](../go_node_engine/balancing/types.go). The old jobs collector
+and model telemetry file were moved here; there is no duplicate collector.
+The runtime driver reads container counters and the MQTT adapter carries messages;
+neither owns a telemetry timer. NetManager only installs weights/selects destinations.
 
 ## Supported boundary
 

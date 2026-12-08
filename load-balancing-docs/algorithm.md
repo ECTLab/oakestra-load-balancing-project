@@ -93,9 +93,11 @@ The provider atomically replaces a bounded JSON file, changes its epoch on reset
 and updates `observed_at` even while idle. The reader requires a fresh snapshot
 and explicit required counters; absent/null is not zero. Unready, missing,
 invalid, resetting or unsupported measurements are excluded/logged. Other valid
-containers on the same worker can continue reporting. Independent ping probes
-belong to NetManager, with a separate interval; Core does not infer ping from
-application response time.
+containers on the same worker can continue reporting. The same Core `HaloTelemetry` class also measures independent host pings.
+The default ping interval is 30 seconds, separate from the five-second report
+interval. The report carries the mean of successful ICMP samples with its
+measurement timestamp and expiry; ping is never inferred from application
+response duration. NetManager emits no separate ping report.
 
 ## Academic mapping
 

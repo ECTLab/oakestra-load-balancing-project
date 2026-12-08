@@ -286,7 +286,8 @@ For load generation, use section 7 to start a new Tsung/tmux run and fetch its r
 
 ## 13. HALO measurement coding and breakpoints
 
-Core's new code is optional observation support in NodeEngine. It does not
+Core owns one `HaloTelemetry` class in `go_node_engine/balancing/halo_telemetry.go`.
+It collects CPU, requests, optional queue data and host pings into one report. It does not
 implement the root/cluster routing optimizers or replace placement algorithms.
 The [Core contract](../load-balancing-docs/skeleton-implementation-low-level.md)
 defines every provider and outgoing field. For the three routing debuggers,
@@ -305,11 +306,24 @@ replacement. Data-dependent/runtime errors still require actual debugging.
 
 | Event / method | Executable breakpoint | Inspect |
 |---|---|---|
-| Periodic collector / `Collect` | [go_node_engine/jobs/HALOTelemetryCollector.go:80](../go_node_engine/jobs/HALOTelemetryCollector.go#L80) | `collector.previous`, current snapshots, output `window` after assignment |
-| Consistent differencing / `HALOWindowDelta` | [go_node_engine/jobs/HALOTelemetryCollector.go:126](../go_node_engine/jobs/HALOTelemetryCollector.go#L126) | `previous`, `current`, `duration`, allocation revision and provider epoch |
+| Periodic collector / `Collect` | [go_node_engine/balancing/halo_telemetry.go:125](../go_node_engine/balancing/halo_telemetry.go#L125) | `collector.previous`, current snapshots, output `window` after assignment |
+| Consistent differencing / `windowDelta` | [go_node_engine/balancing/halo_telemetry.go:268](../go_node_engine/balancing/halo_telemetry.go#L268) | `previous`, `current`, `duration`, allocation revision and provider epoch |
 | Actual provider read / `readHALOProvider` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:224](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L224) | container `pid`, provider path, freshness and explicit fields |
 | CPU verification / `readHALOCgroup` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:301](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L301) | whole-container usage, quota, cpuset and aggregate ancestor budget |
-| Upward MQTT send / `ReportHALOTelemetry` | [go_node_engine/mqtt/HALOTelemetry.go:14](../go_node_engine/mqtt/HALOTelemetry.go#L14) | `window`, serialized payload, delivery result |
+| Probe-target receive / `ApplyTargets` | [go_node_engine/balancing/halo_telemetry.go:216](../go_node_engine/balancing/halo_telemetry.go#L216) | `update.Probes`, epoch, sequence and expiry |
+| Actual ICMP / `pingHost` | [go_node_engine/balancing/halo_telemetry.go:461](../go_node_engine/balancing/halo_telemetry.go#L461) | `host`, parsed destination, returned RTT/error |
+| Combined upward send / `SendToCluster` | [go_node_engine/balancing/halo_telemetry.go:171](../go_node_engine/balancing/halo_telemetry.go#L171) | `window.Instances`, `window.Sources`, `window.Paths`; F11 enters the MQTT adapter |
+| Upward MQTT send / `ReportHALOTelemetry` | [go_node_engine/mqtt/HALOTelemetry.go:17](../go_node_engine/mqtt/HALOTelemetry.go#L17) | `window`, serialized payload, delivery result |
+
+The same class owns the independent ping cycle (`PingInterval`, default 30
+seconds) and the five-second report cycle (`Interval`). Put a breakpoint in
+`ApplyTargets` to see the cluster's host list, `pingHost` for an actual probe,
+and `SendToCluster` to inspect the complete window before MQTT. Missing or
+failed probes never become zero RTTs. NetManager only consumes the weight rows.
+The old jobs collector and model telemetry file were moved into `balancing`.
+Probes start when the cluster has observed a real caller and sends its target
+list. A worker with no targets does not probe arbitrary servers; use the real
+instrumented gateway workload to reach these breakpoints.
 
 The first snapshot is only a baseline. To reach the provider/capacity path,
 deploy a native containerd service with a positive integer `Vcpus` and existing
@@ -341,9 +355,9 @@ live program output remains in Debug Console/service log terminals.
 
 | Core production files | Purpose |
 |---|---|
-| `go_node_engine/model/HALOTelemetry.go` | Optional runtime capability and populated cumulative/window DTOs. |
-| `go_node_engine/jobs/HALOTelemetryCollector.go` | Independent 5-second collection, baselines, accounting and bounded publication. |
-| `go_node_engine/mqtt/HALOTelemetry.go`, `mqtt/MqttClient.go` | Existing MQTT route/client with connectivity, timeout and shared-client guards. |
+| `go_node_engine/balancing/types.go` | Optional runtime capability and populated cumulative/window DTOs. |
+| `go_node_engine/balancing/halo_telemetry.go` | One telemetry class: CPU/request/queue windows, independent pings, baselines and bounded publication. |
+| `go_node_engine/mqtt/HALOTelemetry.go`, `mqtt/MqttClient.go` | Existing MQTT client: one report publisher, probe-target receiver, connectivity/timeout guards. |
 | `go_node_engine/virtualization/RuntimeDispatcher.go` | Read only initialized, compatible runtimes. |
 | `go_node_engine/virtualization/internal/containerd/HALOMetrics.go` | Opt-in quota admission, parent-budget checks and actual provider/cgroup reads. |
 | `go_node_engine/virtualization/internal/containerd/ContainersManagement.go` | Minimal optional reserve/release and CPU-quota deployment hook. |
@@ -365,10 +379,20 @@ wall-clock throughput or a reduction in P95/P99. No extra installation is
 required for a normal cached run on the already prepared lab.
 
 The dated verification includes 26 debug-helper tests for this project, Linux
-NodeEngine builds and the jobs/containerd test packages. A fresh real HTTP test
-instance reached `HALOWindowDelta` under Delve, with positive CPU and processing
+NodeEngine builds and the balancing/containerd test packages. A fresh real HTTP test
+instance reached `windowDelta` under Delve, with positive CPU and processing
 deltas and an unchanged allocation revision; F10 advanced inside that method.
 The same test completed through the normal API/load-generator workflow and Stop
 restored Release. Explicit NodeEngine Release reruns were checked on all workers.
 The companion routing and VS Code command checks are separated in the report;
 they are not new placement implementations in this project.
+
+The latest organization entry in the dated verification record covers the
+single Core telemetry class: Linux builds, both balancing race suites, combined
+report/lease checks and real ICMP. A live NodeEngine breakpoint contained CPU,
+source attempts and a ping in one window. F11 entered `ReportHALOTelemetry`,
+F10 advanced and Step Out returned to `HaloTelemetry.SendToCluster`. The actual
+Tsung run exercised local and root-overflow policies; 124 telemetry reports
+included 20 nonempty combined windows and no separate NetManager ping stream.
+The owned test application/load/image were removed and all eight hosts returned
+to healthy source Release services. Tests remain outside the code repositories.

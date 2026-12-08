@@ -9,10 +9,10 @@ Read [algorithm.md](algorithm.md) for units/accounting and the
 
 | File | Change and purpose |
 |---|---|
-| [model/HALOTelemetry.go](../go_node_engine/model/HALOTelemetry.go) | Optional `HALOResourceReader`, cumulative provider/resource structs and window DTOs; general Service/Resources structs are unchanged. |
-| [jobs/HALOTelemetryCollector.go](../go_node_engine/jobs/HALOTelemetryCollector.go) | `Run`, `Collect`, `HALOWindowDelta`, source/path differencing, lifecycle and bounded publication. |
-| [mqtt/HALOTelemetry.go](../go_node_engine/mqtt/HALOTelemetry.go) | `ReportHALOTelemetry` through the existing connected client/topic, bounded delivery wait. |
-| [mqtt/MqttClient.go](../go_node_engine/mqtt/MqttClient.go) | Synchronize access to the shared client and guard an absent client. |
+| [balancing/types.go](../go_node_engine/balancing/types.go) | Optional `HALOResourceReader`, cumulative provider/resource structs and window DTOs; general Service/Resources structs are unchanged. |
+| [balancing/halo_telemetry.go](../go_node_engine/balancing/halo_telemetry.go) | Single `HaloTelemetry` class: `Run`, `Collect`, `windowDelta`, `sourceDelta`, `ApplyTargets`, `probeTargets`, `pingHost`, `SendToCluster`; CPU/request/queue/ping state and lifecycle. |
+| [mqtt/HALOTelemetry.go](../go_node_engine/mqtt/HALOTelemetry.go) | `ReportHALOTelemetry` through the existing connected client/topic, bounded delivery wait; receive probe targets and call `Telemetry.ApplyTargets`. |
+| [mqtt/MqttClient.go](../go_node_engine/mqtt/MqttClient.go) | Synchronize access to the shared client, guard an absent client and subscribe to the existing balancing update topic; log subscription errors. |
 | [virtualization/RuntimeDispatcher.go](../go_node_engine/virtualization/RuntimeDispatcher.go) | Register initialized runtimes, deduplicate aliases and expose optional HALO reading. No runtime is created just for a sample. |
 | [containerd/HALOMetrics.go](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go) | Opt-in validation/admission, whole-container CPU, ancestor budget checks and rooted atomic provider reader. |
 | [containerd/ContainersManagement.go](../go_node_engine/virtualization/internal/containerd/ContainersManagement.go) | Minimal deployment hook: reserve/release and optional OCI CPU quota for opt-in services. |
@@ -100,7 +100,7 @@ differenced.
 
 ## Window construction and MQTT payload
 
-`HALOWindowDelta` requires the same allocation/provider epoch and increasing
+`HaloTelemetry.windowDelta` requires the same allocation/provider epoch and increasing
 capture time. It differences CPU and cumulative request counters once. It
 rejects decreases, nonfinite durations, an impossible open-attempt balance,
 duplicate source/outcome identities and inconsistent complete path coverage.
@@ -111,7 +111,7 @@ can become complete again.
 Every telemetry message has exactly these top-level fields:
 
 ```text
-schema=1, kind="telemetry", epoch, sequence, start, end, instances, sources
+schema=1, kind="telemetry", epoch, sequence, start, end, instances, sources, paths
 ```
 
 `instances` contains destination-window records:
@@ -140,20 +140,41 @@ accounting inputs; they are not added to this outgoing window schema.
 
 `ReportHALOTelemetry` JSON-encodes the window on the existing
 `nodes/<node-id>/net/balancing/report` topic, through the existing client and
-broker configuration. The network publisher uses the same topic with
-`kind="paths"`. No new listener or port is required. Publication checks client
+broker configuration. Only NodeEngine publishes this combined report; NetManager sends no `kind="paths"`
+stream. No listener, port or MQTT topic is added by this move. Publication checks client
 connectivity and waits at most two seconds for delivery. Receipt does not mean
 the cluster has completed a new solve.
 
+### Ping records and target updates
+
+`paths` contains `host_ip`, `rtt_seconds`, `samples`, `measured_at`, `valid_until`.
+The RTT is the mean of successful ICMP probes in seconds; no success omits the
+new sample. Cached samples have a lease of three configured ping intervals.
+`Collect` excludes expired or later-than-window-end samples. CPU/request windows
+retain their actual per-instance durations; a cached ping is not a five-second delta.
+
+`ProbeUpdate` reads `schema`, `epoch`, `sequence`, `generated_at`, `valid_until`,
+and `probes=[{host_ip}]` from the same complete worker update that NetManager
+receives. NodeEngine ignores weight rows; NetManager ignores probe targets.
+`ApplyTargets` validates bounded/fresh versions and valid unicast addresses,
+deduplicates canonical targets and wakes the existing telemetry loop. Recently
+retired epochs reject replay. One probe batch and one sender can run at a time.
+
+The package contains one telemetry class and its data types. The containerd
+reader stays in the runtime package because it needs native task/cgroup access;
+it supplies cumulative snapshots and does not schedule or publish reports.
+The MQTT file is a transport adapter, not another telemetry class.
+
 ## Collector lifecycle and extension points
 
-`HALOTelemetryCollector.Run(ctx,publish)` owns its timer, defaults to five seconds,
-rejects duplicate starts and recovers reader/publisher panics. `Collect(now)`
+`HaloTelemetry.Run(ctx,publish)` owns both schedules: `Interval` defaults to five
+seconds and `PingInterval` to thirty seconds. It rejects duplicate starts and
+recovers reader/publisher panics. `Collect(now)`
 maintains one baseline per compatible runtime record. One asynchronous publisher
 may be active; slow delivery does not create unlimited goroutines. Cancellation
 stops the loop. Existing two-second monitoring remains separate.
 
-To support another runtime, implement optional `model.HALOResourceReader` on
+To support another runtime, implement optional `balancing.HALOResourceReader` on
 that initialized runtime with equivalent actual counters and allocation checks.
 Do not substitute host CPU percentages, packet counts or artificial defaults.
 A different routing policy with these same measurements requires no further
@@ -175,3 +196,30 @@ Academic sources: [system-model.tex](latex-reference/system-model.tex)
 `eq:container-utilization`, `eq:processed-throughput`, `eq:cpu-linear-capacity`,
 `eq:all-source-observation`, `eq:queue-measurement`. The network solve is linked,
 not duplicated as a Core placement algorithm.
+
+## Changes compared with the original project
+
+Comparison baseline: upstream `develop` commit `eb8a57beb53340f7c9e151d58e9d113ac7edb0ab`.
+The table lists modified **pre-existing production files**, separately from
+new production files; debug tooling and documentation are not source hooks.
+
+| Pre-existing file | Reason |
+|---|---|
+| [go_node_engine/go.mod](../go_node_engine/go.mod) | Use the already pinned x/net module directly for ICMP; no version change. |
+| [go_node_engine/internal/daemon/nodeengined.go](../go_node_engine/internal/daemon/nodeengined.go) | Assign the optional runtime reader and start the sole telemetry object. |
+| [go_node_engine/mqtt/MqttClient.go](../go_node_engine/mqtt/MqttClient.go) | Reuse/protect the MQTT client and dispatch probe-target updates. |
+| [go_node_engine/virtualization/RuntimeDispatcher.go](../go_node_engine/virtualization/RuntimeDispatcher.go) | Expose snapshots from already initialized optional runtime readers. |
+| [go_node_engine/virtualization/internal/containerd/ContainersManagement.go](../go_node_engine/virtualization/internal/containerd/ContainersManagement.go) | Optional CPU admission/reservation and quota hook for opt-in containers. |
+
+New production files at this baseline:
+
+- [go_node_engine/balancing/halo_telemetry.go](../go_node_engine/balancing/halo_telemetry.go)
+- [go_node_engine/balancing/types.go](../go_node_engine/balancing/types.go)
+- [go_node_engine/mqtt/HALOTelemetry.go](../go_node_engine/mqtt/HALOTelemetry.go)
+- [go_node_engine/virtualization/internal/containerd/HALOMetrics.go](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go)
+
+The separate original-file documentation change is
+[`SKILLS/troubleshoot-oakestra.md`](../SKILLS/troubleshoot-oakestra.md).
+The former HALO files under `jobs` and `model` were themselves additions to the
+baseline; their current replacements are under `balancing`, not extra copies.
+General service/database structs and placement algorithms remain unchanged.

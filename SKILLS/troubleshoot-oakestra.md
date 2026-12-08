@@ -739,8 +739,10 @@ Debugger listeners use loopback host ports (Python 5678/5679
 and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
 environment snapshots/recovery state live in `/root/.cache/oakestra-debug/`.
 The companion networking repository selects HALO through its existing class
-factory. After registration, NetManager reports real host pings independently
-of NodeEngine's request/CPU windows on `nodes/<worker>/net/balancing/report`.
+factory. NodeEngine now owns one `balancing.HaloTelemetry` class for CPU, request,
+optional queue and host-ping measurements. It sends one `kind=telemetry` window
+on `nodes/<worker>/net/balancing/report`; NetManager only installs weight rows
+and selects destinations.
 The cluster solves the base local cost model and sends only spare capacity,
 instance identities and overflow to `POST /api/net/balancing/report`. HTTP 202
 acknowledges receipt; the root later sends capacity shares to the existing
@@ -769,7 +771,12 @@ baseline unless the user intends a rollback.
 
 ### Optional HALO container measurements
 
-`NodeEngine` now runs a separate five-second HALO collector after MQTT setup.
+`NodeEngine` starts `balancing.Telemetry` (`HaloTelemetry`) after MQTT setup.
+It sends one combined five-second window; its independent ping interval defaults
+to thirty seconds. The same existing `net/balancing/update` MQTT message supplies
+probe targets to NodeEngine and weights to NetManager. Check NodeEngine logs
+for `HALO rejected probe targets` or `MQTT subscription failed` when pings are
+missing. Ping failures omit samples, not record zero RTTs.
 Only OCI containers with an existing environment entry
 `HALO_OBSERVATIONS_PATH=/run/halo/observations.json` opt in. Other workloads keep
 their original monitoring and deployment behavior. The application must write
