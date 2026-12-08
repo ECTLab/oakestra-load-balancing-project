@@ -8,6 +8,7 @@ import (
 	"go_node_engine/model"
 	"go_node_engine/virtualization"
 	"strings"
+	"sync"
 	"time"
 
 	mqtt "github.com/eclipse/paho.mqtt.golang"
@@ -18,6 +19,7 @@ var TOPICS = make(map[string]mqtt.MessageHandler)
 
 var clientID = ""
 var mainMqttClient mqtt.Client
+var mqttClientMu sync.RWMutex
 var brokerUrl = ""
 var brokerPort = ""
 
@@ -101,15 +103,25 @@ func InitMqtt(
 }
 
 func runMqttClient(opts *mqtt.ClientOptions) {
-	mainMqttClient = mqtt.NewClient(opts)
-	if token := mainMqttClient.Connect(); token.Wait() && token.Error() != nil {
+	client := mqtt.NewClient(opts)
+	mqttClientMu.Lock()
+	mainMqttClient = client
+	mqttClientMu.Unlock()
+	if token := client.Connect(); token.Wait() && token.Error() != nil {
 		panic(token.Error())
 	}
 }
 
 func publishToBroker(topic string, payload string) {
 	logger.InfoLogger().Printf("MQTT - publish to - %s - the payload - %s", topic, payload)
-	token := mainMqttClient.Publish(fmt.Sprintf("nodes/%s/%s", clientID, topic), 1, false, payload)
+	mqttClientMu.RLock()
+	client := mainMqttClient
+	mqttClientMu.RUnlock()
+	if client == nil {
+		logger.WarnLogger().Print("MQTT client is not ready; publication skipped")
+		return
+	}
+	token := client.Publish(fmt.Sprintf("nodes/%s/%s", clientID, topic), 1, false, payload)
 	if token.WaitTimeout(time.Second*5) && token.Error() != nil {
 		logger.ErrorLogger().Printf("ERROR: MQTT PUBLISH: %s", token.Error())
 	}

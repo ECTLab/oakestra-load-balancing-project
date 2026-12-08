@@ -17,6 +17,7 @@ import (
 type RuntimeManager struct {
 	info         virtrt.RuntimeInfo
 	initializers map[string]func() virtrt.Runtime
+	active       sync.Map // Already initialized runtimes; telemetry must not start a new runtime.
 }
 
 func NewRuntimeManager() (*RuntimeManager, error) {
@@ -55,9 +56,40 @@ func NewRuntimeManager() (*RuntimeManager, error) {
 }
 
 func (m *RuntimeManager) GetRuntime(runtime model.RuntimeType) virtrt.RuntimeInterface {
-	return m.initializers[string(runtime)]()
+	instance := m.initializers[string(runtime)]()
+	m.active.Store(runtime, instance)
+	return instance
 }
 
 func (m *RuntimeManager) GetRuntimeMonitoring(runtime model.RuntimeType) virtrt.RuntimeMonitoring {
-	return m.initializers[string(runtime)]()
+	instance := m.initializers[string(runtime)]()
+	m.active.Store(runtime, instance)
+	return instance
+}
+
+// ReadHALOSnapshot consults optional capabilities of initialized runtimes only.
+// A containerd alias may expose the same task, so return each identity once.
+func (m *RuntimeManager) ReadHALOSnapshot() ([]model.HALOResourceSnapshot, error) {
+	var result []model.HALOResourceSnapshot
+	var firstError error
+	seen := make(map[string]bool)
+	m.active.Range(func(_, value any) bool {
+		reader, ok := value.(model.HALOResourceReader)
+		if !ok {
+			return true
+		}
+		snapshots, err := reader.ReadHALOSnapshot()
+		if err != nil && firstError == nil {
+			firstError = err
+		}
+		for _, snapshot := range snapshots {
+			key := snapshot.Service + "/" + snapshot.Revision
+			if !seen[key] {
+				result = append(result, snapshot)
+				seen[key] = true
+			}
+		}
+		return true
+	})
+	return result, firstError
 }

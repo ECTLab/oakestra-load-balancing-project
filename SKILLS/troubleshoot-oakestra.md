@@ -764,6 +764,30 @@ baseline unless the user intends a rollback.
 
 ---
 
+### Optional HALO container measurements
+
+`NodeEngine` now runs a separate five-second HALO collector after MQTT setup.
+Only OCI containers with an existing environment entry
+`HALO_OBSERVATIONS_PATH=/run/halo/observations.json` opt in. Other workloads keep
+their original monitoring and deployment behavior. The application must write
+real cumulative counters atomically at least every 250 ms. Missing/invalid
+providers are logged as unavailable; packet counts are never used as requests.
+
+HALO-managed containers require positive integer `vcpus`, cgroup v2, verified
+quota readback, and aggregate CPU admission leaving one core for control work.
+An unbounded legacy container on the same containerd runtime prevents a verified
+HALO budget. Inspect `HALO CPU admission`, `HALO measurement unavailable`,
+`HALO invalidated mixed/reset window`, and `HALO telemetry not delivered` messages
+in the NodeEngine console/journal. Check clock synchronization, provider freshness,
+and container CPU limits before changing the cost model. Existing VM/unikernel
+monitoring is unchanged and does not substitute for container measurements.
+
+Telemetry reuses `nodes/<worker-id>/net/balancing/report` on the existing MQTT
+connection. It adds no production listener or database collection. The companion
+network project must run the compatible HALO classes. See that project's
+`debug-guide/README.md` for the one-file instrumented test application and use
+this project's `load-balancing-docs` for its local implementation contract.
+
 ## STEP 14 — Log Deep Dive for Specific Issues
 
 For containers showing problems, do a deep log analysis:

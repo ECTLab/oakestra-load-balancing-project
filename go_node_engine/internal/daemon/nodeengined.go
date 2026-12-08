@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"go_node_engine/addons"
 	"go_node_engine/cmd"
 	"go_node_engine/config"
@@ -115,6 +116,16 @@ func main() {
 	jobs.NodeStatusUpdater(MONITORING_CYCLE, mqtt.ReportNodeInformation)
 	// starting container resources background monitor.
 	jobs.StartServicesMonitoring(runtimeManager, MONITORING_CYCLE, mqtt.ReportServiceResources)
+	// The optional provider is per container; legacy applications produce no
+	// request measurements. HALO keeps its own five-second sampling schedule.
+	haloContext, stopHALO := context.WithCancel(context.Background())
+	defer stopHALO()
+	haloCollector := &jobs.HALOTelemetryCollector{Reader: runtimeManager}
+	go func() {
+		if err := haloCollector.Run(haloContext, mqtt.ReportHALOTelemetry); err != nil && haloContext.Err() == nil {
+			logger.ErrorLogger().Printf("HALO collector stopped: %v", err)
+		}
+	}()
 
 	// catch SIGETRM or SIGINTERRUPT
 	termination := make(chan os.Signal, 1)

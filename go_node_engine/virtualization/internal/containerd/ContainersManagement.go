@@ -182,6 +182,15 @@ func (r *ContainerRuntime) Stop() {
 
 // Deploy deploys a service
 func (r *ContainerRuntime) Deploy(service model.Service, statusChangeNotificationHandler func(service model.Service)) error {
+	if err := r.reserveHALO(service); err != nil {
+		return err
+	}
+	handedOff := false
+	defer func() {
+		if !handedOff {
+			r.releaseHALO(service)
+		}
+	}()
 	var image ctd.Image
 
 	// pull the given image
@@ -237,6 +246,7 @@ func (r *ContainerRuntime) Deploy(service model.Service, statusChangeNotificatio
 
 	// create startup routine which will accompany the container through its lifetime
 	r.wg.Add(1)
+	handedOff = true // The lifetime routine now owns the HALO reservation.
 	go r.containerCreationRoutine(
 		r.ctx,
 		image,
@@ -280,6 +290,7 @@ func (r *ContainerRuntime) containerCreationRoutine(
 ) {
 
 	defer r.wg.Done()
+	defer r.releaseHALO(service)
 
 	taskId := taskid.Generate(service.Sname, service.Instance)
 	hostname := fmt.Sprintf("instance-%d", service.Instance)
@@ -320,6 +331,9 @@ func (r *ContainerRuntime) containerCreationRoutine(
 		oci.WithHostHostsFile,
 		oci.WithHostname(hostname),
 		oci.WithEnv(append([]string{fmt.Sprintf("HOSTNAME=%s", hostname)}, service.Env...)),
+	}
+	if haloObservationPath(service.Env) != "" {
+		specOpts = append(specOpts, oci.WithCPUCFS(int64(service.Vcpus)*100000, 100000))
 	}
 	if service.Privileged {
 		specOpts = append(specOpts, oci.WithDevices("/dev/fuse", "/dev/fuse", "rwm"))
