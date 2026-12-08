@@ -255,6 +255,11 @@ func decodeHALOProvider(payload []byte, now float64) (model.HALOProviderSnapshot
 			"open", "duration_seconds", "path_coverage_complete", "outcomes"); err != nil {
 			return result, err
 		}
+		if supported, exists := source["path_outcomes_supported"]; exists && bytes.Equal(bytes.TrimSpace(supported), []byte("true")) {
+			if err := requireHALOFields(source, "unattributed_completed"); err != nil {
+				return result, err
+			}
+		}
 	}
 	decoder := json.NewDecoder(bytes.NewReader(payload))
 	decoder.DisallowUnknownFields()

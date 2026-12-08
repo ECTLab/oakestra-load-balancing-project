@@ -186,6 +186,9 @@ func haloSourceDelta(before, after model.HALOSourceCounters, duration float64) (
 		return result, errors.New("invalid or reset source counters")
 	}
 	started, success, failed := after.AttemptsStarted-before.AttemptsStarted, after.Succeeded-before.Succeeded, after.Failed-before.Failed
+	if after.UnattributedCompleted < before.UnattributedCompleted {
+		return result, errors.New("unattributed outcome counter reset")
+	}
 	// Avoid uint64 wraparound while checking open_end=open_start+started-success-failed.
 	if started > ^uint64(0)-before.Open || success > before.Open+started || failed > before.Open+started-success ||
 		after.Open != before.Open+started-success-failed {
@@ -195,6 +198,11 @@ func haloSourceDelta(before, after model.HALOSourceCounters, duration float64) (
 		AttemptsStarted: started, Succeeded: success, Failed: failed, OpenStart: before.Open, OpenEnd: after.Open,
 		DurationSeconds: after.DurationSeconds - before.DurationSeconds, WindowSeconds: duration,
 		PathCoverageComplete: before.PathCoverageComplete && after.PathCoverageComplete, Outcomes: make([]model.HALOOutcome, 0)}
+	// Cumulative unattributed counts allow coverage to recover in the next clean
+	// window; one startup timeout must not disable path costs for the whole epoch.
+	if before.PathOutcomesSupported && after.PathOutcomesSupported {
+		result.PathCoverageComplete = after.UnattributedCompleted == before.UnattributedCompleted
+	}
 	prior := make(map[string]model.HALOOutcome)
 	seen := make(map[string]bool)
 	for _, item := range before.Outcomes {
@@ -211,14 +219,29 @@ func haloSourceDelta(before, after model.HALOSourceCounters, duration float64) (
 		seen[key] = true
 		old, exists := prior[key]
 		if !exists {
-			result.PathCoverageComplete = false
-			continue
+			if !before.PathOutcomesSupported || !after.PathOutcomesSupported {
+				result.PathCoverageComplete = false
+				continue
+			}
+			// A complete cumulative provider retains all paths for its epoch.
+			// A newly added path therefore had zero prior completions.
 		}
 		if item.Succeeded < old.Succeeded || item.Failed < old.Failed {
 			return result, errors.New("path outcome counters reset")
 		}
 		result.Outcomes = append(result.Outcomes, model.HALOOutcome{InstanceIP: item.InstanceIP, NamespaceIP: item.NamespaceIP,
 			Succeeded: item.Succeeded - old.Succeeded, Failed: item.Failed - old.Failed})
+	}
+	var attributedSuccess, attributedFailed uint64
+	for _, item := range result.Outcomes {
+		if item.Succeeded > ^uint64(0)-attributedSuccess || item.Failed > ^uint64(0)-attributedFailed {
+			return result, errors.New("path completion sum overflow")
+		}
+		attributedSuccess += item.Succeeded
+		attributedFailed += item.Failed
+	}
+	if attributedSuccess != success || attributedFailed != failed {
+		result.PathCoverageComplete = false
 	}
 	return result, nil
 }

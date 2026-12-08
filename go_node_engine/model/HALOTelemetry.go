@@ -25,16 +25,18 @@ type HALOOutcome struct {
 }
 
 type HALOSourceCounters struct {
-	Service              string        `json:"service"`
-	ServiceIP            string        `json:"service_ip"`
-	SourceIP             string        `json:"source_ip"`
-	AttemptsStarted      uint64        `json:"attempts_started"`
-	Succeeded            uint64        `json:"succeeded"`
-	Failed               uint64        `json:"failed"`
-	Open                 uint64        `json:"open"`
-	DurationSeconds      float64       `json:"duration_seconds"`
-	PathCoverageComplete bool          `json:"path_coverage_complete"`
-	Outcomes             []HALOOutcome `json:"outcomes"`
+	PathOutcomesSupported bool          `json:"path_outcomes_supported,omitempty"`
+	UnattributedCompleted uint64        `json:"unattributed_completed"`
+	Service               string        `json:"service"`
+	ServiceIP             string        `json:"service_ip"`
+	SourceIP              string        `json:"source_ip"`
+	AttemptsStarted       uint64        `json:"attempts_started"`
+	Succeeded             uint64        `json:"succeeded"`
+	Failed                uint64        `json:"failed"`
+	Open                  uint64        `json:"open"`
+	DurationSeconds       float64       `json:"duration_seconds"`
+	PathCoverageComplete  bool          `json:"path_coverage_complete"`
+	Outcomes              []HALOOutcome `json:"outcomes"`
 }
 
 // HALOResourceSnapshot is cumulative. Only the collector differences CPU and

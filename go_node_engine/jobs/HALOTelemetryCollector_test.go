@@ -57,3 +57,41 @@ func TestHALORejectsResetsAndMixedAllocation(t *testing.T) {
 		}
 	}
 }
+
+func TestHALOPathCoverageRecoversAfterUnattributedWindow(t *testing.T) {
+	before, after := counterFixture()
+	before.Provider.Sources[0].PathOutcomesSupported = true
+	after.Provider.Sources[0].PathOutcomesSupported = true
+	before.Provider.Sources[0].Outcomes = []model.HALOOutcome{{NamespaceIP: "10.1.2.1", Succeeded: 90, Failed: 5}}
+	after.Provider.Sources[0].Outcomes = []model.HALOOutcome{{NamespaceIP: "10.1.2.1", Succeeded: 108, Failed: 5}}
+	after.Provider.Sources[0].UnattributedCompleted = 1
+	_, first, err := HALOWindowDelta(before, after)
+	if err != nil || first[0].PathCoverageComplete {
+		t.Fatal("unattributed failure was assigned to a path", err)
+	}
+	next := after
+	next.CapturedAt = next.CapturedAt.Add(5 * time.Second)
+	next.Provider.ObservedAt += 5
+	next.Provider.Sources = append([]model.HALOSourceCounters(nil), after.Provider.Sources...)
+	next.Provider.Sources[0].AttemptsStarted += 10
+	next.Provider.Sources[0].Succeeded += 10
+	next.Provider.Sources[0].Outcomes = []model.HALOOutcome{{NamespaceIP: "10.1.2.1", Succeeded: 118, Failed: 5}}
+	_, second, err := HALOWindowDelta(after, next)
+	if err != nil || !second[0].PathCoverageComplete || second[0].Outcomes[0].Succeeded != 10 {
+		t.Fatal("clean window did not regain measured path coverage", err, second)
+	}
+}
+
+type panickingHALOReader struct{}
+
+func (panickingHALOReader) ReadHALOSnapshot() ([]model.HALOResourceSnapshot, error) {
+	panic("deliberately faulty reader")
+}
+
+func TestHALOReaderPanicInvalidatesWindowWithoutInventingData(t *testing.T) {
+	collector := HALOTelemetryCollector{Reader: panickingHALOReader{}, previous: make(map[string]model.HALOResourceSnapshot), start: time.Now()}
+	window := collector.Collect(time.Now())
+	if len(window.Instances) != 0 || len(window.Sources) != 0 {
+		t.Fatal("panicking reader produced telemetry")
+	}
+}
