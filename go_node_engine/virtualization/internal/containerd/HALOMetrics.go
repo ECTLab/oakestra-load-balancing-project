@@ -2,6 +2,7 @@ package containerd
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -225,22 +226,61 @@ func readHALOProvider(pid int, filename string) (model.HALOProviderSnapshot, err
 		return result, err
 	}
 	defer file.Close()
-	decoder := json.NewDecoder(io.LimitReader(file, 1024*1024+1))
+	payload, err := io.ReadAll(io.LimitReader(file, 1024*1024+1))
+	if err != nil {
+		return result, err
+	}
+	if len(payload) > 1024*1024 {
+		return result, errors.New("provider exceeds one MiB")
+	}
+	return decodeHALOProvider(payload, float64(time.Now().UnixNano())/1e9)
+}
+
+func decodeHALOProvider(payload []byte, now float64) (model.HALOProviderSnapshot, error) {
+	var result model.HALOProviderSnapshot
+	// Presence matters: an omitted counter must not become a measured zero.
+	var object map[string]json.RawMessage
+	if err := json.Unmarshal(payload, &object); err != nil {
+		return result, err
+	}
+	if err := requireHALOFields(object, "schema", "epoch", "observed_at", "ready", "processed", "arrivals", "sources"); err != nil {
+		return result, err
+	}
+	var sources []map[string]json.RawMessage
+	if err := json.Unmarshal(object["sources"], &sources); err != nil {
+		return result, err
+	}
+	for _, source := range sources {
+		if err := requireHALOFields(source, "service", "service_ip", "source_ip", "attempts_started", "succeeded", "failed",
+			"open", "duration_seconds", "path_coverage_complete", "outcomes"); err != nil {
+			return result, err
+		}
+	}
+	decoder := json.NewDecoder(bytes.NewReader(payload))
 	decoder.DisallowUnknownFields()
-	if err = decoder.Decode(&result); err != nil {
+	if err := decoder.Decode(&result); err != nil {
 		return result, err
 	}
 	var trailing any
-	if err = decoder.Decode(&trailing); err != io.EOF {
+	if err := decoder.Decode(&trailing); err != io.EOF {
 		return result, errors.New("provider contains trailing JSON")
 	}
-	now := float64(time.Now().UnixNano()) / 1e9
 	if result.Schema != 1 || result.Epoch == "" || len(result.Epoch) > 128 ||
 		math.IsNaN(result.ObservedAt) || math.IsInf(result.ObservedAt, 0) ||
 		result.ObservedAt > now+.1 || now-result.ObservedAt > .25 || len(result.Sources) > 4096 {
 		return result, errors.New("provider snapshot is invalid or older than 250ms")
 	}
 	return result, nil
+}
+
+func requireHALOFields(object map[string]json.RawMessage, names ...string) error {
+	for _, name := range names {
+		value, exists := object[name]
+		if !exists || bytes.Equal(bytes.TrimSpace(value), []byte("null")) {
+			return fmt.Errorf("provider is missing explicit %s", name)
+		}
+	}
+	return nil
 }
 
 func readHALOCgroup(pid int) (float64, float64, string, error) {
