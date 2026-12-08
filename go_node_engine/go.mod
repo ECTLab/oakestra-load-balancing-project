@@ -3,7 +3,6 @@ module go_node_engine
 go 1.24.0
 
 require (
-	golang.org/x/net v0.38.0
 	github.com/container-storage-interface/spec v1.12.0
 	github.com/containerd/containerd v1.7.27
 	github.com/containerd/containerd/api v1.9.0
@@ -23,6 +22,7 @@ require (
 	github.com/struCoder/pidusage v0.2.1
 	github.com/vishvananda/netlink v1.3.1-0.20250303224720-0e7078ed04c8
 	github.com/vishvananda/netns v0.0.5
+	golang.org/x/net v0.38.0
 	google.golang.org/grpc v1.72.0
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1
 	gotest.tools/v3 v3.5.2

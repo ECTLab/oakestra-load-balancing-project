@@ -33,6 +33,7 @@ var haloAdmission = struct {
 	cores map[string]int
 }{cores: make(map[string]int)}
 
+// haloObservationPath reads the opt-in from the existing service environment.
 func haloObservationPath(environment []string) string {
 	path := ""
 	for _, entry := range environment {
@@ -43,6 +44,8 @@ func haloObservationPath(environment []string) string {
 	return path
 }
 
+// reserveHALO reserves the existing service.Vcpus allocation before an image
+// pull starts, so concurrent deployments cannot each claim the same free cores.
 func (r *ContainerRuntime) reserveHALO(service model.Service) error {
 	filename := haloObservationPath(service.Env)
 	if filename == "" {
@@ -81,6 +84,7 @@ func (r *ContainerRuntime) reserveHALO(service model.Service) error {
 	return nil
 }
 
+// releaseHALO removes a reservation when deployment fails or its task exits.
 func (r *ContainerRuntime) releaseHALO(service model.Service) {
 	if haloObservationPath(service.Env) == "" {
 		return
@@ -124,6 +128,7 @@ func (r *ContainerRuntime) committedHALOCores(ctx context.Context) (float64, err
 	return total, nil
 }
 
+// specQuota converts an enforced OCI CPU quota/period into allocated cores.
 func specQuota(spec *specs.Spec) (float64, error) {
 	if spec == nil || spec.Linux == nil || spec.Linux.Resources == nil || spec.Linux.Resources.CPU == nil {
 		return 0, errors.New("container has no verified CPU quota")
@@ -171,6 +176,7 @@ func (r *ContainerRuntime) ReadHALOSnapshot() ([]balancing.HALOResourceSnapshot,
 	return result, nil
 }
 
+// readHALOContainer joins one running task's CPU usage, allocation and provider.
 func readHALOContainer(ctx context.Context, container ctd.Container, admitted map[string]int,
 	allocationOK bool, totalAllocated float64) (balancing.HALOResourceSnapshot, bool, error) {
 	var result balancing.HALOResourceSnapshot
@@ -219,8 +225,8 @@ func readHALOContainer(ctx context.Context, container ctd.Container, admitted ma
 	return result, true, nil
 }
 
-// readHALOProvider uses a rooted filesystem handle; an app-controlled symlink
-// cannot escape the container root. Atomic rename is the provider's write rule.
+// readHALOProvider first anchors the container root, then the provider directory.
+// A provider-file symlink cannot leave /run/halo. The app writes by atomic rename.
 func readHALOProvider(pid int, filename string) (balancing.HALOProviderSnapshot, error) {
 	var result balancing.HALOProviderSnapshot
 	if !strings.HasPrefix(filename, "/run/halo/") || filepath.Clean(filename) != filename {
@@ -231,7 +237,12 @@ func readHALOProvider(pid int, filename string) (balancing.HALOProviderSnapshot,
 		return result, err
 	}
 	defer root.Close()
-	file, err := root.Open(strings.TrimPrefix(filename, "/"))
+	providerRoot, err := root.OpenRoot("run/halo")
+	if err != nil {
+		return result, err
+	}
+	defer providerRoot.Close()
+	file, err := providerRoot.Open(strings.TrimPrefix(filename, "/run/halo/"))
 	if err != nil {
 		return result, err
 	}
@@ -246,6 +257,8 @@ func readHALOProvider(pid int, filename string) (balancing.HALOProviderSnapshot,
 	return decodeHALOProvider(payload, float64(time.Now().UnixNano())/1e9)
 }
 
+// decodeHALOProvider checks explicit counter presence, types and freshness before
+// the collector may establish a baseline from this application's observations.
 func decodeHALOProvider(payload []byte, now float64) (balancing.HALOProviderSnapshot, error) {
 	var result balancing.HALOProviderSnapshot
 	// Presence matters: an omitted counter must not become a measured zero.
@@ -270,6 +283,16 @@ func decodeHALOProvider(payload []byte, now float64) (balancing.HALOProviderSnap
 				return result, err
 			}
 		}
+		// A missing terminal count is unknown, not a measured zero failure count.
+		var outcomes []map[string]json.RawMessage
+		if err := json.Unmarshal(source["outcomes"], &outcomes); err != nil {
+			return result, err
+		}
+		for _, outcome := range outcomes {
+			if err := requireHALOFields(outcome, "succeeded", "failed"); err != nil {
+				return result, err
+			}
+		}
 	}
 	decoder := json.NewDecoder(bytes.NewReader(payload))
 	decoder.DisallowUnknownFields()
@@ -285,9 +308,19 @@ func decodeHALOProvider(payload []byte, now float64) (balancing.HALOProviderSnap
 		result.ObservedAt > now+.1 || now-result.ObservedAt > .25 || len(result.Sources) > 4096 {
 		return result, errors.New("provider snapshot is invalid or older than 250ms")
 	}
+	// Queue time and its start-count denominator describe the same requests.
+	// Both must be supplied together; no queue instrumentation is also valid.
+	if (result.ServiceStarts == nil) != (result.QueueWaitSeconds == nil) {
+		return result, errors.New("queue start count and wait seconds must be supplied together")
+	}
+	if result.QueueWaitSeconds != nil && (*result.QueueWaitSeconds < 0 ||
+		math.IsNaN(*result.QueueWaitSeconds) || math.IsInf(*result.QueueWaitSeconds, 0)) {
+		return result, errors.New("queue wait seconds must be finite and nonnegative")
+	}
 	return result, nil
 }
 
+// requireHALOFields distinguishes omitted/null counters from measured zero.
 func requireHALOFields(object map[string]json.RawMessage, names ...string) error {
 	for _, name := range names {
 		value, exists := object[name]
@@ -298,6 +331,8 @@ func requireHALOFields(object map[string]json.RawMessage, names ...string) error
 	return nil
 }
 
+// readHALOCgroup returns cumulative CPU seconds, effective cores and a limit
+// revision. Ancestor limits must cover the aggregate admitted application load.
 func readHALOCgroup(pid int, totalAllocated float64) (float64, float64, string, error) {
 	content, err := os.ReadFile(fmt.Sprintf("/proc/%d/cgroup", pid))
 	if err != nil {
@@ -421,6 +456,7 @@ func haloHostBudget() (float64, error) {
 	return math.Max(0, limit-1), nil
 }
 
+// cpuMaxCores reads cgroup-v2 quota/period; "max" means no quota at this level.
 func cpuMaxCores(data []byte) (float64, error) {
 	parts := strings.Fields(string(data))
 	if len(parts) != 2 {
@@ -440,6 +476,7 @@ func cpuMaxCores(data []byte) (float64, error) {
 	return quota / period, nil
 }
 
+// readRootFile bounds small cgroup metadata reads within an already opened root.
 func readRootFile(root *os.Root, name string) ([]byte, error) {
 	file, err := root.Open(name)
 	if err != nil {
@@ -449,6 +486,7 @@ func readRootFile(root *os.Root, name string) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(file, 65536))
 }
 
+// cpuSetCount expands Linux CPU ranges, counting a repeated CPU only once.
 func cpuSetCount(value string) (int, error) {
 	seen := make(map[int]bool)
 	for _, part := range strings.Split(value, ",") {

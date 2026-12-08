@@ -28,6 +28,7 @@ type HaloTelemetry struct {
 	Reader       HALOResourceReader
 	Interval     time.Duration // Zero selects five-second report windows.
 	PingInterval time.Duration // Zero selects thirty-second host probes.
+	// Only Run/Collect access counter baselines. Network sends use copied windows.
 	previous     map[string]HALOResourceSnapshot
 	epoch        string
 	sequence     uint64
@@ -53,6 +54,7 @@ var Telemetry = &HaloTelemetry{}
 func unixSeconds(now time.Time) float64 { return float64(now.UnixNano()) / 1e9 }
 func finiteHALO(value float64) bool     { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
+// initializeLocked makes a zero-value collector usable. Callers hold mu.
 func (collector *HaloTelemetry) initializeLocked() {
 	if collector.pings == nil {
 		collector.pings = make(map[string]PathPing)
@@ -123,10 +125,13 @@ func (collector *HaloTelemetry) Run(ctx context.Context, publish func(HALOTeleme
 // never replaced with guessed zero counters. Ping timestamps keep their own age.
 func (collector *HaloTelemetry) Collect(now time.Time) HALOTelemetryWindow {
 	collector.sequence++
-	window := HALOTelemetryWindow{Schema: 1, Kind: "telemetry", Epoch: collector.epoch, Sequence: collector.sequence,
+	window := HALOTelemetryWindow{
+		Schema: 1, Kind: "telemetry", Epoch: collector.epoch, Sequence: collector.sequence,
 		Start: unixSeconds(collector.start), End: unixSeconds(now),
-		Instances: make([]HALODestinationMetrics, 0), Sources: make([]HALOSourceMetrics, 0),
-		Paths: collector.pathMeasurements(now)}
+		Instances: make([]HALODestinationMetrics, 0),
+		Sources:   make([]HALOSourceMetrics, 0),
+		Paths:     collector.pathMeasurements(now),
+	}
 	snapshots, err := collector.readSnapshots()
 	if err != nil {
 		logger.WarnLogger().Printf("HALO resource snapshot incomplete: %v", err)
@@ -139,6 +144,8 @@ func (collector *HaloTelemetry) Collect(now time.Time) HALOTelemetryWindow {
 		}
 		next[key] = current
 		previous, exists := collector.previous[key]
+		// A new container, CPU allocation or provider epoch needs a baseline;
+		// subtracting counters from its predecessor would invent request/CPU usage.
 		if !exists || previous.Revision != current.Revision || previous.Provider.Epoch != current.Provider.Epoch {
 			continue
 		}
@@ -184,6 +191,8 @@ func (collector *HaloTelemetry) readSnapshots() (snapshots []HALOResourceSnapsho
 	return collector.Reader.ReadHALOSnapshot()
 }
 
+// pathMeasurements copies fresh cached pings; their age is independent of the
+// report window. A probe finishing after this window belongs to a later report.
 func (collector *HaloTelemetry) pathMeasurements(now time.Time) []PathPing {
 	collector.mu.Lock()
 	defer collector.mu.Unlock()
@@ -274,21 +283,30 @@ func (collector *HaloTelemetry) windowDelta(previous, current HALOResourceSnapsh
 		after.Processed < before.Processed || after.Arrivals < before.Arrivals || after.ObservedAt <= before.ObservedAt {
 		return destination, nil, errors.New("counter reset, changed allocation or invalid duration")
 	}
-	destination = HALODestinationMetrics{Service: current.Service, Instance: current.Instance,
-		AllocationID: current.Revision, AllocatedCores: current.AllocatedCores,
+	destination = HALODestinationMetrics{
+		Service:         current.Service,
+		Instance:        current.Instance,
+		AllocationID:    current.Revision,
+		AllocatedCores:  current.AllocatedCores,
 		AllocationValid: current.AllocationValid && previous.AllocationValid,
-		CPUSeconds:      current.CPUSeconds - previous.CPUSeconds, Processed: after.Processed - before.Processed,
-		Arrivals: after.Arrivals - before.Arrivals, Ready: after.Ready, WindowSeconds: duration}
+		CPUSeconds:      current.CPUSeconds - previous.CPUSeconds,
+		Processed:       after.Processed - before.Processed,
+		Arrivals:        after.Arrivals - before.Arrivals,
+		Ready:           after.Ready,
+		WindowSeconds:   duration,
+	}
 	if before.ServiceStarts != nil && after.ServiceStarts != nil &&
 		before.QueueWaitSeconds != nil && after.QueueWaitSeconds != nil {
 		if *after.ServiceStarts < *before.ServiceStarts || !finiteHALO(*after.QueueWaitSeconds) ||
 			!finiteHALO(*before.QueueWaitSeconds) || *before.QueueWaitSeconds < 0 || *after.QueueWaitSeconds < *before.QueueWaitSeconds {
-			return destination, nil, errors.New("queue cohort counters reset")
+			return destination, nil, errors.New("queue start/wait counters reset")
 		}
 		starts := *after.ServiceStarts - *before.ServiceStarts
 		wait := *after.QueueWaitSeconds - *before.QueueWaitSeconds
 		destination.ServiceStarts, destination.QueueWaitSeconds = &starts, &wait
 	}
+	// Source counters are cumulative too. Match each caller/service to its own
+	// previous snapshot before calculating attempt and completion deltas.
 	old := make(map[string]HALOSourceCounters)
 	for _, source := range before.Sources {
 		old[haloSourceKey(source)] = source
@@ -318,6 +336,8 @@ func haloSourceKey(source HALOSourceCounters) string {
 	return source.SourceIP + "|" + source.Service + "|" + source.ServiceIP
 }
 
+// sourceDelta verifies attempt conservation and differences per-replica outcomes.
+// Whole-source success/failure totals remain available with incomplete attribution.
 func (collector *HaloTelemetry) sourceDelta(before, after HALOSourceCounters, duration float64) (HALOSourceMetrics, error) {
 	var result HALOSourceMetrics
 	_, sourceErr := netip.ParseAddr(after.SourceIP)
@@ -375,6 +395,7 @@ func (collector *HaloTelemetry) sourceDelta(before, after HALOSourceCounters, du
 			Succeeded: item.Succeeded - old.Succeeded, Failed: item.Failed - old.Failed})
 	}
 	var attributedSuccess, attributedFailed uint64
+	// A complete path breakdown must account for every terminal source outcome.
 	for _, item := range result.Outcomes {
 		if item.Succeeded > ^uint64(0)-attributedSuccess || item.Failed > ^uint64(0)-attributedFailed {
 			return result, errors.New("path completion sum overflow")
