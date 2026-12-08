@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"go_node_engine/addons"
+	"go_node_engine/balancing"
 	"go_node_engine/cmd"
 	"go_node_engine/config"
 	"go_node_engine/csi"
@@ -109,6 +110,10 @@ func main() {
 		}
 	}
 
+	// Set the telemetry reader before MQTT can deliver probe targets.
+	haloCollector := balancing.Telemetry
+	haloCollector.Reader = runtimeManager
+
 	// binding the node MQTT client
 	mqtt.InitMqtt(handshakeResult.NodeId, configs.ClusterAddress, handshakeResult.MqttPort, configs.CertFile, configs.KeyFile, runtimeManager)
 
@@ -120,7 +125,6 @@ func main() {
 	// request measurements. HALO keeps its own five-second sampling schedule.
 	haloContext, stopHALO := context.WithCancel(context.Background())
 	defer stopHALO()
-	haloCollector := &jobs.HALOTelemetryCollector{Reader: runtimeManager}
 	go func() {
 		if err := haloCollector.Run(haloContext, mqtt.ReportHALOTelemetry); err != nil && haloContext.Err() == nil {
 			logger.ErrorLogger().Printf("HALO collector stopped: %v", err)

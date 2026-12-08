@@ -4,13 +4,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"go_node_engine/model"
+	"go_node_engine/balancing"
+	"go_node_engine/logger"
 	"time"
+
+	mqtt "github.com/eclipse/paho.mqtt.golang"
 )
 
 // ReportHALOTelemetry reuses the worker identity, broker and balancing report
 // topic. It does not add a listener, MQTT connection, database field or timer.
-func ReportHALOTelemetry(window model.HALOTelemetryWindow) error {
+func ReportHALOTelemetry(window balancing.HALOTelemetryWindow) error {
 	mqttClientMu.RLock()
 	client := mainMqttClient
 	mqttClientMu.RUnlock()
@@ -26,4 +29,17 @@ func ReportHALOTelemetry(window model.HALOTelemetryWindow) error {
 		return errors.New("HALO MQTT publication timed out")
 	}
 	return token.Error()
+}
+
+// Both worker daemons receive the same policy topic using their existing MQTT
+// clients: NodeEngine reads probe targets, NetManager reads destination weights.
+func balancingUpdateHandler(_ mqtt.Client, message mqtt.Message) {
+	var update *balancing.ProbeUpdate
+	if err := json.Unmarshal(message.Payload(), &update); err != nil || update == nil {
+		logger.ErrorLogger().Print("Invalid HALO probe update; keeping current targets")
+		return
+	}
+	if err := balancing.Telemetry.ApplyTargets(*update); err != nil {
+		logger.WarnLogger().Printf("HALO rejected probe targets: %v", err)
+	}
 }

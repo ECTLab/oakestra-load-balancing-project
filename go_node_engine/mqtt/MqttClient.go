@@ -38,6 +38,10 @@ var connectHandler mqtt.OnConnectHandler = func(client mqtt.Client) {
 	//subscribe to all the topics
 	tqtoken := client.SubscribeMultiple(topicsQosMap, subscribeHandlerDispatcher)
 	tqtoken.Wait()
+	if err := tqtoken.Error(); err != nil {
+		logger.ErrorLogger().Printf("MQTT subscription failed: %v", err)
+		return
+	}
 	logger.InfoLogger().Printf("Subscribed to topics \n")
 
 }
@@ -77,6 +81,8 @@ func InitMqtt(
 
 	TOPICS[fmt.Sprintf("nodes/%s/control/deploy", clientID)] = withRuntimeManager(deployHandler, runtimeManager)
 	TOPICS[fmt.Sprintf("nodes/%s/control/delete", clientID)] = withRuntimeManager(deleteHandler, runtimeManager)
+
+	TOPICS[fmt.Sprintf("nodes/%s/net/balancing/update", clientID)] = balancingUpdateHandler
 
 	opts := mqtt.NewClientOptions()
 	opts.AddBroker(fmt.Sprintf("tcp://%s:%s", brokerUrl, brokerPort))

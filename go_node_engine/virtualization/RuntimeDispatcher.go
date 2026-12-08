@@ -3,6 +3,7 @@ package virtualization
 import (
 	"sync"
 
+	"go_node_engine/balancing"
 	"go_node_engine/model"
 	"go_node_engine/util/iotools"
 
@@ -69,12 +70,12 @@ func (m *RuntimeManager) GetRuntimeMonitoring(runtime model.RuntimeType) virtrt.
 
 // ReadHALOSnapshot consults optional capabilities of initialized runtimes only.
 // A containerd alias may expose the same task, so return each identity once.
-func (m *RuntimeManager) ReadHALOSnapshot() ([]model.HALOResourceSnapshot, error) {
-	var result []model.HALOResourceSnapshot
+func (m *RuntimeManager) ReadHALOSnapshot() ([]balancing.HALOResourceSnapshot, error) {
+	var result []balancing.HALOResourceSnapshot
 	var firstError error
 	seen := make(map[string]bool)
 	m.active.Range(func(_, value any) bool {
-		reader, ok := value.(model.HALOResourceReader)
+		reader, ok := value.(balancing.HALOResourceReader)
 		if !ok {
 			return true
 		}

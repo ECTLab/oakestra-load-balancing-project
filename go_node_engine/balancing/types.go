@@ -1,4 +1,4 @@
-package model
+package balancing
 
 import "time"
 
@@ -39,7 +39,7 @@ type HALOSourceCounters struct {
 	Outcomes              []HALOOutcome `json:"outcomes"`
 }
 
-// HALOResourceSnapshot is cumulative. Only the collector differences CPU and
+// HALOResourceSnapshot is cumulative. Only HaloTelemetry differences CPU and
 // request counters. Revision includes container identity and verified CPU limits.
 type HALOResourceSnapshot struct {
 	Service         string
@@ -99,4 +99,29 @@ type HALOTelemetryWindow struct {
 	End       float64                  `json:"end"`
 	Instances []HALODestinationMetrics `json:"instances"`
 	Sources   []HALOSourceMetrics      `json:"sources"`
+	Paths     []PathPing               `json:"paths"`
+}
+
+// PathPing is a cached host RTT measurement. Failed probes do not become zero RTTs.
+type PathPing struct {
+	HostIP     string  `json:"host_ip"`
+	RTTSeconds float64 `json:"rtt_seconds"`
+	Samples    int     `json:"samples"`
+	MeasuredAt float64 `json:"measured_at"`
+	ValidUntil float64 `json:"valid_until"`
+}
+
+type ProbeTarget struct {
+	HostIP string `json:"host_ip"`
+}
+
+// ProbeUpdate reads only the target list from the cluster's existing complete
+// balancing/update message. NetManager independently consumes its weight rows.
+type ProbeUpdate struct {
+	Schema      int           `json:"schema"`
+	Epoch       string        `json:"epoch"`
+	Sequence    uint64        `json:"sequence"`
+	GeneratedAt float64       `json:"generated_at"`
+	ValidUntil  float64       `json:"valid_until"`
+	Probes      []ProbeTarget `json:"probes"`
 }

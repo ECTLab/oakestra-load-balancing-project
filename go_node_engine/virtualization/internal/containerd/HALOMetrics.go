@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"go_node_engine/balancing"
 	"go_node_engine/logger"
 	"go_node_engine/model"
 	"go_node_engine/util/taskid"
@@ -136,7 +137,7 @@ func specQuota(spec *specs.Spec) (float64, error) {
 
 // ReadHALOSnapshot implements only cgroup-v2 container measurements. A VM,
 // cgroup-v1 host or missing provider is unavailable, never host-CPU substitution.
-func (r *ContainerRuntime) ReadHALOSnapshot() ([]model.HALOResourceSnapshot, error) {
+func (r *ContainerRuntime) ReadHALOSnapshot() ([]balancing.HALOResourceSnapshot, error) {
 	if r.containerClient == nil {
 		return nil, errors.New("containerd unavailable")
 	}
@@ -155,7 +156,7 @@ func (r *ContainerRuntime) ReadHALOSnapshot() ([]model.HALOResourceSnapshot, err
 	haloAdmission.Unlock()
 	budget, hostBudgetErr := haloHostBudget()
 	allocationOK := budgetErr == nil && hostBudgetErr == nil && used <= budget
-	result := make([]model.HALOResourceSnapshot, 0)
+	result := make([]balancing.HALOResourceSnapshot, 0)
 	for _, container := range containers {
 		snapshot, enabled, readErr := readHALOContainer(ctx, container, admitted, allocationOK, used)
 		if !enabled {
@@ -171,8 +172,8 @@ func (r *ContainerRuntime) ReadHALOSnapshot() ([]model.HALOResourceSnapshot, err
 }
 
 func readHALOContainer(ctx context.Context, container ctd.Container, admitted map[string]int,
-	allocationOK bool, totalAllocated float64) (model.HALOResourceSnapshot, bool, error) {
-	var result model.HALOResourceSnapshot
+	allocationOK bool, totalAllocated float64) (balancing.HALOResourceSnapshot, bool, error) {
+	var result balancing.HALOResourceSnapshot
 	spec, err := container.Spec(ctx)
 	if err != nil {
 		return result, false, err
@@ -210,7 +211,7 @@ func readHALOContainer(ctx context.Context, container ctd.Container, admitted ma
 		return result, true, err
 	}
 	allocationID := sha256.Sum256([]byte(container.ID() + "/" + info.CreatedAt.String() + "/" + revision))
-	result = model.HALOResourceSnapshot{Service: taskid.ExtractServiceName(key), Instance: taskid.ExtractInstanceNumber(key),
+	result = balancing.HALOResourceSnapshot{Service: taskid.ExtractServiceName(key), Instance: taskid.ExtractInstanceNumber(key),
 		Revision: hex.EncodeToString(allocationID[:]) + "/" + provider.Epoch, CPUSeconds: cpu,
 		AllocatedCores: effective, AllocationValid: allocationOK && admitted[key] > 0 &&
 			math.Abs(cores-effective) < 1e-6 && math.Abs(float64(admitted[key])-effective) < 1e-6,
@@ -220,8 +221,8 @@ func readHALOContainer(ctx context.Context, container ctd.Container, admitted ma
 
 // readHALOProvider uses a rooted filesystem handle; an app-controlled symlink
 // cannot escape the container root. Atomic rename is the provider's write rule.
-func readHALOProvider(pid int, filename string) (model.HALOProviderSnapshot, error) {
-	var result model.HALOProviderSnapshot
+func readHALOProvider(pid int, filename string) (balancing.HALOProviderSnapshot, error) {
+	var result balancing.HALOProviderSnapshot
 	if !strings.HasPrefix(filename, "/run/halo/") || filepath.Clean(filename) != filename {
 		return result, errors.New("provider must be a clean path under /run/halo/")
 	}
@@ -245,8 +246,8 @@ func readHALOProvider(pid int, filename string) (model.HALOProviderSnapshot, err
 	return decodeHALOProvider(payload, float64(time.Now().UnixNano())/1e9)
 }
 
-func decodeHALOProvider(payload []byte, now float64) (model.HALOProviderSnapshot, error) {
-	var result model.HALOProviderSnapshot
+func decodeHALOProvider(payload []byte, now float64) (balancing.HALOProviderSnapshot, error) {
+	var result balancing.HALOProviderSnapshot
 	// Presence matters: an omitted counter must not become a measured zero.
 	var object map[string]json.RawMessage
 	if err := json.Unmarshal(payload, &object); err != nil {

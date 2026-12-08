@@ -3,6 +3,7 @@ module go_node_engine
 go 1.24.0
 
 require (
+	golang.org/x/net v0.38.0
 	github.com/container-storage-interface/spec v1.12.0
 	github.com/containerd/containerd v1.7.27
 	github.com/containerd/containerd/api v1.9.0
@@ -90,7 +91,6 @@ require (
 	go.opentelemetry.io/otel v1.35.0 // indirect
 	go.opentelemetry.io/otel/metric v1.35.0 // indirect
 	go.opentelemetry.io/otel/trace v1.35.0 // indirect
-	golang.org/x/net v0.38.0 // indirect
 	golang.org/x/sync v0.14.0 // indirect
 	golang.org/x/sys v0.33.0 // indirect
 	golang.org/x/text v0.24.0 // indirect
