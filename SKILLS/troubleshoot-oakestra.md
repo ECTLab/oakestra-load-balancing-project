@@ -792,7 +792,10 @@ An unbounded legacy container on the same containerd runtime prevents a verified
 HALO budget. Inspect `HALO CPU admission`, `HALO measurement unavailable`,
 `HALO invalidated mixed/reset window`, and `HALO telemetry not delivered` messages
 in the NodeEngine console/journal. Check clock synchronization, provider freshness,
-and container CPU limits before changing the cost model. Existing VM/unikernel
+and container CPU limits before changing the cost model. Queue start/wait
+fields must be supplied together, and every per-path outcome must explicitly
+include success and failure counts. The provider file must remain inside its
+rooted `/run/halo` directory; an escaping symlink is rejected. Existing VM/unikernel
 monitoring is unchanged and does not substitute for container measurements.
 
 Telemetry reuses `nodes/<worker-id>/net/balancing/report` on the existing MQTT

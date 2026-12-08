@@ -76,7 +76,9 @@ When destination attribution is complete, the network class can compute a path
 failure ratio `failed / (succeeded + failed)`. `unattributed_completed` allows a
 supported provider to identify windows with unknown outcomes and recover coverage
 on a later clean window. It does not turn an unknown failure into a known
-destination failure. Missing path data is not a measured zero failure ratio.
+destination failure. When replicas share a host address, their namespace
+addresses distinguish their outcomes. Missing path data is not a measured zero
+failure ratio.
 
 ## Optional queue measurement
 
@@ -93,7 +95,9 @@ The provider atomically replaces a bounded JSON file, changes its epoch on reset
 and updates `observed_at` even while idle. The reader requires a fresh snapshot
 and explicit required counters; absent/null is not zero. Unready, missing,
 invalid, resetting or unsupported measurements are excluded/logged. Other valid
-containers on the same worker can continue reporting. The same Core `HaloTelemetry` class also measures independent host pings.
+containers on the same worker can continue reporting.
+
+The same Core `HaloTelemetry` class also measures independent host pings.
 The default ping interval is 30 seconds, separate from the five-second report
 interval. The report carries the mean of successful ICMP samples with its
 measurement timestamp and expiry; ping is never inferred from application

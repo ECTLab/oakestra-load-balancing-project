@@ -306,13 +306,13 @@ replacement. Data-dependent/runtime errors still require actual debugging.
 
 | Event / method | Executable breakpoint | Inspect |
 |---|---|---|
-| Periodic collector / `Collect` | [go_node_engine/balancing/halo_telemetry.go:125](../go_node_engine/balancing/halo_telemetry.go#L125) | `collector.previous`, current snapshots, output `window` after assignment |
-| Consistent differencing / `windowDelta` | [go_node_engine/balancing/halo_telemetry.go:268](../go_node_engine/balancing/halo_telemetry.go#L268) | `previous`, `current`, `duration`, allocation revision and provider epoch |
-| Actual provider read / `readHALOProvider` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:224](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L224) | container `pid`, provider path, freshness and explicit fields |
-| CPU verification / `readHALOCgroup` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:301](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L301) | whole-container usage, quota, cpuset and aggregate ancestor budget |
-| Probe-target receive / `ApplyTargets` | [go_node_engine/balancing/halo_telemetry.go:216](../go_node_engine/balancing/halo_telemetry.go#L216) | `update.Probes`, epoch, sequence and expiry |
-| Actual ICMP / `pingHost` | [go_node_engine/balancing/halo_telemetry.go:461](../go_node_engine/balancing/halo_telemetry.go#L461) | `host`, parsed destination, returned RTT/error |
-| Combined upward send / `SendToCluster` | [go_node_engine/balancing/halo_telemetry.go:171](../go_node_engine/balancing/halo_telemetry.go#L171) | `window.Instances`, `window.Sources`, `window.Paths`; F11 enters the MQTT adapter |
+| Periodic collector / `Collect` | [go_node_engine/balancing/halo_telemetry.go:127](../go_node_engine/balancing/halo_telemetry.go#L127) | `collector.previous`, current snapshots, output `window` after assignment |
+| Consistent differencing / `windowDelta` | [go_node_engine/balancing/halo_telemetry.go:278](../go_node_engine/balancing/halo_telemetry.go#L278) | `previous`, `current`, `duration`, allocation revision and provider epoch |
+| Actual provider read / `readHALOProvider` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:232](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L232) | container `pid`, provider path, freshness and explicit fields |
+| CPU verification / `readHALOCgroup` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:337](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L337) | whole-container usage, quota, cpuset and aggregate ancestor budget |
+| Probe-target receive / `ApplyTargets` | [go_node_engine/balancing/halo_telemetry.go:225](../go_node_engine/balancing/halo_telemetry.go#L225) | `update.Probes`, epoch, sequence and expiry |
+| Actual ICMP / `pingHost` | [go_node_engine/balancing/halo_telemetry.go:482](../go_node_engine/balancing/halo_telemetry.go#L482) | `host`, parsed destination, returned RTT/error |
+| Combined upward send / `SendToCluster` | [go_node_engine/balancing/halo_telemetry.go:178](../go_node_engine/balancing/halo_telemetry.go#L178) | `window.Instances`, `window.Sources`, `window.Paths`; F11 enters the MQTT adapter |
 | Upward MQTT send / `ReportHALOTelemetry` | [go_node_engine/mqtt/HALOTelemetry.go:17](../go_node_engine/mqtt/HALOTelemetry.go#L17) | `window`, serialized payload, delivery result |
 
 The same class owns the independent ping cycle (`PingInterval`, default 30
@@ -387,12 +387,10 @@ restored Release. Explicit NodeEngine Release reruns were checked on all workers
 The companion routing and VS Code command checks are separated in the report;
 they are not new placement implementations in this project.
 
-The latest organization entry in the dated verification record covers the
-single Core telemetry class: Linux builds, both balancing race suites, combined
-report/lease checks and real ICMP. A live NodeEngine breakpoint contained CPU,
-source attempts and a ping in one window. F11 entered `ReportHALOTelemetry`,
-F10 advanced and Step Out returned to `HaloTelemetry.SendToCluster`. The actual
-Tsung run exercised local and root-overflow policies; 124 telemetry reports
-included 20 nonempty combined windows and no separate NetManager ping stream.
-The owned test application/load/image were removed and all eight hosts returned
-to healthy source Release services. Tests remain outside the code repositories.
+The latest correctness/readability audit in the dated record covers 49 cluster
+cases, 23 root cases and 26 debug-helper cases per project, plus Linux builds,
+`go vet`, race checks and real-server debugging. The final source Release test
+exercised local and root-overflow routing with actual Tsung traffic. All owned
+test resources were removed and all eight hosts returned to healthy Release
+services. Detailed results and earlier revisions remain in the JSON record;
+dedicated regression sources remain outside these code repositories.

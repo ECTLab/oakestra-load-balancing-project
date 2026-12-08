@@ -48,7 +48,8 @@ None of these checks guarantees hypervisor scheduling or exact throughput.
 
 The application writes a temporary file and renames it into place. It updates
 `observed_at` regularly even with no traffic. The reader uses a rooted filesystem
-handle for the container and `/run/halo` subtree, limits the payload to 1 MiB,
+handle for the container and a nested rooted `/run/halo` directory. Provider
+file symlinks cannot leave that directory. The reader limits the payload to 1 MiB,
 rejects unknown fields, and requires a snapshot no older than 250 ms at sampling.
 Keep clocks synchronized. This is a local file, not a new HTTP endpoint/port.
 
@@ -78,10 +79,14 @@ Each source record contains:
 | `unattributed_completed` | Cumulative terminal outcomes lacking destination identity; required when `path_outcomes_supported=true` |
 | `outcomes` | Explicit array of cumulative per-destination terminal outcomes |
 
-An outcome has `instance_ip`, optional `namespace_ip`, `succeeded`, `failed`.
+An outcome has `instance_ip` and/or `namespace_ip`, `succeeded`, `failed`.
+Supply the namespace when replicas share a physical host address; the cluster
+uses that identity before the host address when calculating failure cost.
 The namespace disambiguates replicas sharing a physical worker address. Missing
 required numeric fields or null values are invalid; they are not treated as
-zero. Queue fields must be a consistent optional pair. Count/timestamp/finite
+zero. Queue fields must be a consistent optional pair. Each outcome explicitly
+supplies both `succeeded` and `failed`; omitted/null counts are rejected.
+Count/timestamp/finite
 checks also run when forming the window.
 
 The [archived real HTTP test application](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/842768b7df7fec1dabec0b9014578a439baf16a0/debug-guide/examples/halo-service.go)
@@ -173,6 +178,10 @@ recovers reader/publisher panics. `Collect(now)`
 maintains one baseline per compatible runtime record. One asynchronous publisher
 may be active; slow delivery does not create unlimited goroutines. Cancellation
 stops the loop. Existing two-second monitoring remains separate.
+
+Set `Interval` and `PingInterval` on `balancing.Telemetry` before `Run` starts,
+for example in its initializer in `balancing/halo_telemetry.go`. These values are
+read at startup; apply source changes through the normal NodeEngine rebuild.
 
 To support another runtime, implement optional `balancing.HALOResourceReader` on
 that initialized runtime with equivalent actual counters and allocation checks.

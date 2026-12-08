@@ -25,8 +25,9 @@ path under `/run/halo/`, and `Vcpus` must be a positive integer. Before deployme
 the native container runtime reserves the request under its admission lock,
 checks accepted/pending allocations and existing container quotas against the
 host budget, and excludes one core for control work. It applies an OCI CPU CFS
-quota. The reservation is released on return, including a failed deployment;
-success is then represented by the actual container.
+quota. After a successful handoff, the container lifetime routine owns the
+reservation. It releases it if creation fails or when the task exits. Existing
+container quotas and pending reservations are counted once, without double counting.
 
 Existing unbounded containers are not assigned invented quotas. They prevent a
 verified new HALO admission, while their original non-HALO behavior is retained.
