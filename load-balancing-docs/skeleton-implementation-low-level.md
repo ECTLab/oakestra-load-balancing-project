@@ -232,3 +232,29 @@ The separate original-file documentation change is
 The former HALO files under `jobs` and `model` were themselves additions to the
 baseline; their current replacements are under `balancing`, not extra copies.
 General service/database structs and placement algorithms remain unchanged.
+
+## Existing worker identity and component role
+
+This telemetry object runs in the NodeEngine worker process. Its identity and
+cluster membership come from Oakestra's normal startup:
+
+| Existing source | Information already available |
+|---|---|
+| [model/Node.go](../go_node_engine/model/Node.go), `GetNodeInfo()` | Assigned `Id` and `ClusterAddress` |
+| [config/config.go](../go_node_engine/config/config.go), `ConfFile` | Configured `ClusterAddress` and `ClusterPort` |
+| [requests/ClusterManagerRequests.go](../go_node_engine/requests/ClusterManagerRequests.go), `HandshakeAnswer` | Assigned `NodeId` and cluster `MqttPort` |
+| [daemon/nodeengined.go](../go_node_engine/internal/daemon/nodeengined.go) | Writes the returned worker ID into the existing model and initializes MQTT using the handshake/configuration |
+| [requests/NetManagerRequests.go](../go_node_engine/requests/NetManagerRequests.go), `RegisterSelfToNetworkComponent` | Gives the same assigned worker ID and cluster address to NetManager |
+| [mqtt/MqttClient.go](../go_node_engine/mqtt/MqttClient.go) | Uses that worker ID and cluster broker for delivery |
+
+`HaloTelemetry.Run` receives a publication callback bound to that existing
+connection. The callback places the assigned worker ID in the MQTT topic.
+The report therefore needs no duplicate role, worker ID or parent-address fields.
+
+A controller and worker may share a physical host. The NodeEngine process
+continues using its own registered worker membership, while the controller runs
+its own policy object. Runtime roles come from their component entry points.
+
+A new routing policy consuming the same measurements reuses this telemetry
+unchanged. New routing classes and their selection points belong to the
+[Net guide](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/load-balancing-docs/skeleton-implementation-low-level.md).
