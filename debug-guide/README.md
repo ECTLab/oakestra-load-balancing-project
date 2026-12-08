@@ -4,7 +4,9 @@ This is the single English manual for this project's development environment. Ru
 
 This repository owns orchestration, placement and NodeEngine. The networking algorithm, network service managers and worker NetManager belong to the separate network repository.
 
-The companion Net repository owns the worker/cluster/root routing classes and their independent periodic cycles. Its [class lifecycle and L3 selection guide](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/debug-guide/README.md#10-three-layer-algorithms-timers-and-breakpoints) describes the implemented empty control loops. Core placement and resource reporting keep their existing execution paths.
+The companion Net repository owns the worker/cluster/root routing classes and their independent periodic cycles. Its [class lifecycle and L3 selection guide](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/debug-guide/README.md#10-three-layer-algorithms-timers-and-breakpoints) describes the installed HALO routing classes. Core placement retains its existing
+execution path; an opt-in NodeEngine collector now supplies actual request/CPU
+windows without replacing legacy resource monitoring.
 
 ## 1. Prepare the laptop and private inventory
 
@@ -149,6 +151,14 @@ NetManager belongs to the companion Net repository. For worker **NetManager** de
 
 If the NetManager debug target exits and closing the editor skipped `postDebugTask`, its worker helper restores the saved service states and ends the old background prelaunch task. A process paused at a breakpoint is still alive and is not restored. Helper errors are recorded in `~/.cache/oakestra-debug/<repository>/worker-resume.log`; use section 9 if an ownership record remains.
 
+For Python runtime errors, enable **Raised Exceptions** in the Breakpoints pane
+when you need to stop before an exception handler catches the error; disable it
+again when expected library exceptions are too noisy. For Go, ordinary `error`
+returns are values: put the breakpoint in the relevant `if err != nil` branch.
+For a recovered callback panic, break in its recovery/logging block. A handled
+error can leave the process running normally; logs and watches show what was
+rejected. Predeployment checks do not replace these runtime breakpoints.
+
 **Run again:** select the desired Debug or Release profile, then press **Ctrl+Shift+F5** or use **OAK: Rebuild and Run Again** in the debug toolbar/Command Palette. It saves files, stops the old session, waits for its cleanup and starts the selected profile with its build/deployment task again. F5 in a paused session remains Continue. After updating the local control extension, reload the Oakestra window once. A breakpoint in a request handler needs an actual request through that handler; a startup breakpoint is reached when the service starts.
 
 ## 6. Run Release without breakpoints
@@ -254,7 +264,7 @@ Set breakpoints in executable statements, save the remote source and press F5. I
 
 ## 12. Algorithm classes and reboot checks
 
-The [existing scheduler contract](../load-balancing-docs/readme.md#existing-algorithm-class-standard) remains unchanged. Add implementations through that contract and debug them in their real process. This project has no new algorithm fixture or sample candidate list. Historical verification records describe earlier revisions; they do not supply runtime input.
+The [existing placement interface](../scheduler/calculate/schedulers/placement) remains unchanged. Add implementations through that contract and debug them in their real process. This project has no new algorithm fixture or sample candidate list. Historical verification records describe earlier revisions; they do not supply runtime input.
 
 Before a server reboot, stop an active real-component debugger with Shift+F5 and wait for its restore task. After reboot, allow root and cluster initialization and worker registration to finish. From the appropriate remote host, check:
 
@@ -273,3 +283,92 @@ Source redeployment requires the normal MongoDB, Redis and MQTT dependencies. Th
 The old lab unit `oakestra-lab.service` must stay disabled in source development mode. Its `oak-boot` script can replay the stock installer about two minutes after boot, stop databases and conflict with source containers. `Provision` recognizes and disables this specific legacy unit, recording its previous state under `~/.cache/oakestra-debug/legacy-boot/`; other services are left alone. Source containers and worker systemd units provide automatic startup. Do not run the stock installer over this environment.
 
 For load generation, use section 7 to start a new Tsung/tmux run and fetch its results after the host returns.
+
+## 13. HALO measurement coding and breakpoints
+
+Core's new code is optional observation support in NodeEngine. It does not
+implement the root/cluster routing optimizers or replace placement algorithms.
+The [Core contract](../load-balancing-docs/skeleton-implementation-low-level.md)
+defines every provider and outgoing field. For the three routing debuggers,
+use the companion Net manual's section 10.
+
+Open this project on a worker and select its actual NodeEngine profile:
+
+```powershell
+& .\debug-guide\Develop.ps1 -HostAlias oak-worker-a1 -Component nodeengined -Mode Debug -NewWindow
+```
+
+Save, set a breakpoint and press F5. Use the matching Release profile for normal
+execution. Ctrl+Shift+F5 / OAK: Rebuild and Run Again performs a fresh build and
+run after edits; F5 while paused only continues. Go compile errors stop before
+replacement. Data-dependent/runtime errors still require actual debugging.
+
+| Event / method | Executable breakpoint | Inspect |
+|---|---|---|
+| Periodic collector / `Collect` | [go_node_engine/jobs/HALOTelemetryCollector.go:80](../go_node_engine/jobs/HALOTelemetryCollector.go#L80) | `collector.previous`, current snapshots, output `window` after assignment |
+| Consistent differencing / `HALOWindowDelta` | [go_node_engine/jobs/HALOTelemetryCollector.go:126](../go_node_engine/jobs/HALOTelemetryCollector.go#L126) | `previous`, `current`, `duration`, allocation revision and provider epoch |
+| Actual provider read / `readHALOProvider` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:224](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L224) | container `pid`, provider path, freshness and explicit fields |
+| CPU verification / `readHALOCgroup` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:301](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L301) | whole-container usage, quota, cpuset and aggregate ancestor budget |
+| Upward MQTT send / `ReportHALOTelemetry` | [go_node_engine/mqtt/HALOTelemetry.go:14](../go_node_engine/mqtt/HALOTelemetry.go#L14) | `window`, serialized payload, delivery result |
+
+The first snapshot is only a baseline. To reach the provider/capacity path,
+deploy a native containerd service with a positive integer `Vcpus` and existing
+`Env` entry `HALO_OBSERVATIONS_PATH=/run/halo/observations.json`, and have that
+application atomically write real cumulative counters. Without an instrumented
+container the collector still runs, but no CPU/request window is fabricated.
+The Net project's single-file HTTP test and Tsung walkthrough provide a real
+workload. Do not add sample fields to runtime reports merely to trigger a
+breakpoint.
+
+Start the NodeEngine debugger **before deploying that test application**. The
+original containerd runtime cleans its Oakestra containers during initialization,
+and its normal shutdown undeploys tracked containers. A NodeEngine restart can
+therefore remove the previous test container; this behavior was already present
+and is not changed by HALO. Deploy a fresh test instance through the normal API
+after startup, warm it with actual requests, and let two snapshots reach the
+collector. Delete the test application before stopping that debugger. NetManager
+and the network-controller class tests use their separate process workflows.
+The helper refreshes NetManager on that worker during NodeEngine preparation,
+restoration and explicit Release, clearing stale port mappings left by an abrupt
+debuggee termination. This does not change the production runtime's lifecycle.
+
+For a small coding test, add temporary logging of `window.Sequence` and
+`len(window.Instances)` after collection, rebuild with the project rerun command,
+and inspect the real values. F10/F11/Shift+F11 step within this process. Use
+another worker if NetManager must also be under Go debugging; each worker's
+development helper has one selected target owner. Stop restores Release and
+live program output remains in Debug Console/service log terminals.
+
+| Core production files | Purpose |
+|---|---|
+| `go_node_engine/model/HALOTelemetry.go` | Optional runtime capability and populated cumulative/window DTOs. |
+| `go_node_engine/jobs/HALOTelemetryCollector.go` | Independent 5-second collection, baselines, accounting and bounded publication. |
+| `go_node_engine/mqtt/HALOTelemetry.go`, `mqtt/MqttClient.go` | Existing MQTT route/client with connectivity, timeout and shared-client guards. |
+| `go_node_engine/virtualization/RuntimeDispatcher.go` | Read only initialized, compatible runtimes. |
+| `go_node_engine/virtualization/internal/containerd/HALOMetrics.go` | Opt-in quota admission, parent-budget checks and actual provider/cgroup reads. |
+| `go_node_engine/virtualization/internal/containerd/ContainersManagement.go` | Minimal optional reserve/release and CPU-quota deployment hook. |
+| `go_node_engine/internal/daemon/nodeengined.go` | Start collection after worker identity/MQTT initialization. |
+| Adjacent Go tests | Counter reset, missing fields, allocation, queue/source accounting and callback failures. |
+
+The general service/resource structs, databases, Core manager APIs and placement
+scheduler algorithms are unchanged. Legacy two-second resource monitoring stays
+separate. The debug helper changes are `manager.py`, `lab-run.py`, `worker.py`
+and their two regression-test files under `debug-guide/helpers/linux`; they are
+committed separately from production code. `SKILLS/troubleshoot-oakestra.md`
+tracks the new optional measurement failure modes.
+
+The [dated verification record](reports/halo-verification-2026-12-08.json)
+distinguishes real-server checks, isolated tests and limitations. Unsupported
+runtimes and uninstrumented services do not get substitute data. Cold services
+need real calibration; quotas cannot guarantee hypervisor supply, maximum
+wall-clock throughput or a reduction in P95/P99. No extra installation is
+required for a normal cached run on the already prepared lab.
+
+The dated verification includes 26 debug-helper tests for this project, Linux
+NodeEngine builds and the jobs/containerd test packages. A fresh real HTTP test
+instance reached `HALOWindowDelta` under Delve, with positive CPU and processing
+deltas and an unchanged allocation revision; F10 advanced inside that method.
+The same test completed through the normal API/load-generator workflow and Stop
+restored Release. Explicit NodeEngine Release reruns were checked on all workers.
+The companion routing and VS Code command checks are separated in the report;
+they are not new placement implementations in this project.

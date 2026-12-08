@@ -1,138 +1,110 @@
-# Producing HALO inputs in the core project
+# Measurement semantics required by HALO
 
-This repository supplies valid observations for every source and service container. The cluster network manager turns them into capacities and weights. The solver is specified in the [network algorithm](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/load-balancing-docs/algorithm.md); this document defines the measurements and their meaning.
+This document defines only Core's responsibility. The
+[network algorithm](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/load-balancing-docs/algorithm.md)
+defines routing and contains the full local/root equations. The exact local
+implementation and JSON fields are in the [low-level guide](skeleton-implementation-low-level.md).
 
-## Measurement ownership
+## One consistent observation window
+
+NodeEngine reads cumulative counters twice for the same container allocation
+and application epoch. With capture times t0 and t1, Delta=t1-t0. The default
+collector period is five seconds; the actual measured duration is transmitted.
+The first snapshot establishes a baseline and is not a window of zero requests.
+Changing the container, allocation, provider epoch or required counters starts
+a new baseline. A reset/mixed window is omitted and logged.
+
+| Quantity | Where it is measured | Meaning |
+|---|---|---|
+| Allocated g | OCI quota plus cgroup/ancestor checks | Verified positive container CPU cores, not the sender's CPU |
+| CPU T | Container cgroup v2 `cpu.stat` | Whole-container usage delta, converted from microseconds to core-seconds |
+| Processed N | Destination application | Processing completions, including executed failures; pre-execution rejection is excluded |
+| Arrivals A | Destination application | All actual arrivals at this instance, from local and foreign sources |
+| Queue cohort | Destination application | Number of service starts and their total actual enqueue-to-start wait |
+| Source demand | Calling application/gateway | Attempts started for a target service, not packets, bytes or selected flows |
+| Terminal outcomes | Calling application/gateway | Successes and failures/timeouts completed in the interval |
+| Open attempts | Calling application/gateway | Outstanding attempts at each boundary |
+| Attempt duration | Calling application/gateway | Sum of monotonic start-to-terminal durations for completed attempts |
+| Destination outcomes | Calling application/gateway | Terminal outcomes attributable to an actual destination identity |
+
+A retry is a new attempt. An arrival at the destination is not added again as
+source demand. A source without a target-service container can still originate
+requests. Processing totals already include all senders; do not add sender
+reports to them. A call to a different microservice belongs to that service.
+
+## Capacity inputs
+
+The cluster network manager computes:
 
 ```text
-Container CPU counters + enforced allocation
-Request observations at source and destination
-                  |
-                  v
-NodeEngine HALO collector: one valid window
-                  |
-                  v
-nodes/<worker>/halo/telemetry -> cluster network manager
+mean_used_cores = T / Delta
+utilization = T / (g * Delta)
+throughput = N / Delta
+mu = N * g / T = throughput / utilization
+usable = (1 - safety_margin) * mu
 ```
 
-The contract follows the thesis [system model](latex-reference/system-model.tex) and the capacity, all-source counting, and queue sections of [method-cluster.tex](latex-reference/method-cluster.tex).
+Core sends g, T, N and Delta rather than estimating mu itself. T must belong to
+the complete container, not an HTTP handler or one child process. Valid CPU
+usage cannot significantly exceed g*Delta. N and T must be positive for a new
+capacity estimate. A measured idle window is different from an absent provider;
+the network class may retain a compatible prior estimate only for a fresh idle
+observation with unchanged allocation. It does not assign a cold instance a
+made-up capacity.
 
-| Input | Observation point | Consumer |
-|---|---|---|
-| Allocated container cores | Enforced runtime configuration and effective CPU constraints | Capacity estimate for that destination instance |
-| CPU consumption | Cumulative CPU counter for the entire container cgroup | Window delta and linear capacity |
-| Attempt starts and outcomes | Logical request source or instrumented request gateway | Source demand and path failure penalty |
-| Arrivals and processing completions | Destination container, covering all senders | Observed load and processing capacity |
-| Enqueue and service start | Actual application queue | Optional empirical queue correction |
-| Ping | NetManager in the companion repository | Path cost; NodeEngine does not derive ping from CPU or request duration |
+CPU-based extrapolation assumes a stable request mix and CPU-related work.
+Admission reserves a control core and prevents configured aggregate CPU
+allocations from exceeding verified budgets. This still does not guarantee
+wall-clock supply or the maximum throughput of an I/O-bound service.
 
-## Identities
+## Attempt accounting and failures
 
-`service_key` is the complete unique service name. An instance is identified by service, instance number, and deployment revision. A host is identified by worker ID, not solely by a mutable IP address.
+For each source/target-service window:
 
-A source may be just an edge ID. If calling instances on the same edge need separate policies, `source_key` also identifies the caller. An ephemeral connection port is not part of the algorithm's source identity.
+```text
+open_end = open_start + attempts_started - succeeded - failed
+demand = attempts_started / Delta
+mean_completed_duration = duration_seconds / (succeeded + failed)  # if nonzero
+```
 
-An edge without a target-service container may still originate demand for that service. `B2` in the thesis is such a source. It publishes source observations, but no fabricated destination capacity record.
+Duration is measured at the caller and includes network, remote wait and remote
+processing. The remote API need not return its own processing time. Source
+attempt counts and completed outcomes may differ because requests cross window
+boundaries. Unknown attribution must still close the whole-source attempt.
 
-## Window and clocks
+When destination attribution is complete, the network class can compute a path
+failure ratio `failed / (succeeded + failed)`. `unattributed_completed` allows a
+supported provider to identify windows with unknown outcomes and recover coverage
+on a later clean window. It does not turn an unknown failure into a known
+destination failure. Missing path data is not a measured zero failure ratio.
 
-The default HALO window is configurable `5s`. Record the actual duration: assuming exactly five seconds for a delayed window produces the wrong rate. UTC timestamps identify the interval and age; a monotonic clock measures elapsed time.
+## Optional queue measurement
 
-The existing [NodeEngine monitoring cycle](../go_node_engine/internal/daemon/nodeengined.go) is `2s`. Do not silently change it for HALO. The new collector constructs its own window from counter deltas. NetManager's ping period is configured independently.
+`service_starts` and `queue_wait_seconds` are an optional pair. The second is
+cumulative actual enqueue-to-service-start wait over that same start cohort.
+Their window deltas yield an average only when the start count is positive.
+Do not use current queue length as a duration, or subtract ping from a complete
+request duration and call it queue time. The cluster's M/M/1 correction is an
+approximation; Core supplies measured data and does not solve that model.
 
-If the HALO window does not align with legacy samples, averaging several CPU percentages is not a replacement for the exact CPU delta. Read cumulative counters at the two window boundaries, or use valid snapshots with those boundaries.
+## Freshness and missing data
 
-## Container allocation and CPU consumption
+The provider atomically replaces a bounded JSON file, changes its epoch on reset,
+and updates `observed_at` even while idle. The reader requires a fresh snapshot
+and explicit required counters; absent/null is not zero. Unready, missing,
+invalid, resetting or unsupported measurements are excluded/logged. Other valid
+containers on the same worker can continue reporting. Independent ping probes
+belong to NetManager, with a separate interval; Core does not infer ping from
+application response time.
 
-Supply these values for the same container and window:
+## Academic mapping
 
-| Quantity | Definition |
+| Core subject | Bundled source and exact labels |
 |---|---|
-| $g_{si}$ | Reliably supplied runtime allocation in cores; the mathematical model permits fractional shares |
-| $T^{CPU}_{si}$ | Cumulative CPU-counter difference, in core-seconds |
-| $N^{proc}_{si}$ | Processing completions in that window, from all local and foreign senders |
+| Attempt demand and path outcomes | [system-model.tex](latex-reference/system-model.tex): `eq:source-demand`, `eq:failure-observation` |
+| Utilization, throughput, linear capacity | [method-cluster.tex](latex-reference/method-cluster.tex): `eq:container-utilization`, `eq:processed-throughput`, `eq:cpu-linear-capacity` |
+| All-sender counts | [method-cluster.tex](latex-reference/method-cluster.tex): `eq:all-source-observation` |
+| Queue cohort and correction | [method-cluster.tex](latex-reference/method-cluster.tex): `eq:queue-measurement`, `eq:queue-residual` |
 
-Mean consumed cores are $\bar c=T^{CPU}/\Delta$ and utilization relative to allocation is $u=T^{CPU}/(g\Delta)$. Consuming `0.5` core gives utilization `0.5` under a `1`-core allocation and `0.25` under a `2`-core allocation. Host-wide CPU percentage is different.
-
-The network manager computes $y=N^{proc}/\Delta$, $\gamma=N^{proc}/T^{CPU}$, and $\mu=\gamma g$. It then applies the margin once: $U=(1-\varepsilon)\mu$. NodeEngine does not subtract the margin from raw measurements or publish a guessed spare capacity instead of them.
-
-Allocated shares must fit the host's usable CPU budget. A cgroup quota alone is not a guaranteed reservation: reliable supply and absence of overcommit also matter. Background-load terms and sequential coupling between services do not replace enforcement of the allocation assumed by the model.
-
-The current `Vcpus` field is an integer. Fractional capacity in the mathematics does not establish fractional support in the current SLA/runtime contract. The first implementation may enforce existing integer shares and report the effective value; fractional SLA support is a separate change.
-
-## Source and destination request counts
-
-At a source, count each started attempt once in `attempts_started`. A retry is a new attempt, distinguishable from its original application request. Receiving that attempt at its destination does not create another source demand.
-
-At the destination, `arrivals` counts all arrivals and `processed` counts processing completions. Include successful and unsuccessful processing that actually ran; exclude rejection before execution. A queued request can have an arrival without a processing completion.
-
-If the destination already has a complete counter, do not add sender-reported totals again. Starts and completions in a single window need not match because attempts cross window boundaries.
-
-Source accounting uses authoritative whole-source `completed_succeeded` and `completed_failed`, including outcomes whose destination could not be attributed. It must satisfy:
-
-$$open_{end}=open_{start}+attempts_{started}-succeeded-failed.$$
-
-Here `succeeded` and `failed` mean those whole-source totals, not the sum of a partial `outcomes[]` breakdown. An outcome without a chosen destination contributes to the failure total, but not to a fictitious instance failure ratio. The wire contract carries it separately. An attempt awaiting a response stays open until its timeout or other terminal event; it is not failed early.
-
-## Outcomes and duration
-
-For a known path, `succeeded` and `failed` refer to outcomes completed during the window. The cluster computes the ratio $F/(C+F)$; started-attempt count is not its denominator. The observation source must define success, application error, timeout, and retry semantics, with a configuration revision.
-
-Measure duration at the source with a monotonic clock, from attempt start to successful or failed completion. A duration sum and completion count are sufficient for the mean; raw per-request records need not be transmitted. Open attempts are not included in completed-duration averages.
-
-No processing-time field is required inside the API response. Request boundaries still need instrumentation. Packet-level networking, particularly with TLS or multiplexing, cannot by itself identify those boundaries or application failures. An application or gateway observation provider is therefore a required integration.
-
-## Queue measurements
-
-`queue_waiting_end` counts waiting requests; `in_service_end` counts requests being processed. An open connection or active request is not necessarily queued. On every service start, add the complete enqueue-to-start duration to the wait sum.
-
-For `service_starts > 0`, mean queue wait is `queue_wait_sum_seconds / service_starts`. A request enqueued in an earlier window contributes its complete wait when it starts service in the current window. This cohort differs from processing completions.
-
-Without queue instrumentation, mark these fields unavailable rather than inventing measured zeros. The network manager omits only the empirical queue residual; the fractional base-cost term remains.
-
-The network manager constructs the $M/M/1$ reference from total destination arrival rate. NodeEngine does not calculate it. Request duration minus ping is not supplied as a queue-wait measurement.
-
-## Validity and container changes
-
-Every container has a deployment revision and CPU-allocation revision. A revision change, counter reset, migration, or agent restart requires a new baseline. Negative CPU deltas, nonfinite values, and zero-duration windows are invalid.
-
-Zero processing and zero CPU can be valid observations, but they are insufficient for a new capacity estimate. The network manager may use a still-valid estimate for the same configuration or a startup measurement. Zero consumption must not produce infinite capacity.
-
-Track validity per measurement. Missing queue data does not invalidate valid CPU data, while valid CPU alone does not replace missing processing counts. Application readiness must come from a valid source, not be equated with a live PID or successful ping.
-
-## Output and the next stage
-
-Publish the window on `nodes/<worker>/halo/telemetry` using NodeEngine's existing MQTT client. This is a proposed new message; the existing `ReportServiceResources` does not produce it. The envelope and arrays are defined in the [low-level contract](skeleton-implementation-low-level.md).
-
-Raw CPU and queue observations go only to the owning cluster network manager. The networking repository subsequently sends spare capacity after local reservation, plus overflow, to the root. Average cluster CPU or the general `15s` resource aggregate is not a substitute for that service-specific summary.
-
-The receiver consumes this normalized telemetry contract. Its weight calculations and forwarding implementation are outside this repository. NodeEngine does not calculate cost functions, derivatives, Lagrange multipliers, or final routing weights.
-
-## Reference inputs and required cases
-
-For the thesis replay, use a `5s` window. Started counts in source order `A1,A2,B1,B2,C1,C2` are `(612,408,180,120,288,192)`. The five destination records contain:
-
-| Destination | Allocated cores | Processing completions | CPU usage, core-seconds |
-|---|---:|---:|---:|
-| A1 | 2 | 450 | 9 |
-| A2 | 1 | 270 | 4.5 |
-| B1 | 2 | 285 | 5.7 |
-| C1 | 2 | 352 | 7.04 |
-| C2 | 1 | 237 | 3.95 |
-
-These are hypothetical inputs. `B2` has only a source record. The consumer must obtain capacities `(100,60,100,100,60)` from these measurements; NodeEngine does not replace the measurements with those estimates. The final matrix and capacity checks are in the [network example](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/load-balancing-docs/algorithm.md).
-
-Measurements must remain meaningful with no traffic, changed CPU allocation, failed requests, pre-service rejection, cross-window attempts, and container removal. Without a real observation provider, only contract tests are possible; do not report a complete live HALO implementation.
-
-## Exact LaTeX references
-
-Section names below are English translations of the bundled headings. Labels are exact identifiers; source-line links identify the corresponding section in this snapshot. A parent section label is used where a subsection has no separate label. Wire formats, class paths, and startup adapters are repository-specific engineering choices.
-
-| Subject in this document | Exact bundled section | Source labels |
-|---|---|---|
-| Demand, capacity, and observed load | [Demand, capacity, and observed load](latex-reference/system-model.tex#L33) (system-model.tex:33) | `eq:source-demand` |
-| Ping, failures, and outstanding attempts | [Path, failure, and queue observations](latex-reference/system-model.tex#L53) (system-model.tex:53) | `eq:ping-mean`, `eq:failure-observation` |
-| Container CPU and processing inputs | [Linear capacity estimation from CPU consumption](latex-reference/method-cluster.tex#L8) (method-cluster.tex:8) | `eq:container-utilization`, `eq:processed-throughput`, `eq:cpu-linear-capacity` |
-| Processing from all senders | [Request counts from all sources](latex-reference/method-cluster.tex#L33) (method-cluster.tex:33) | `eq:all-source-observation` |
-| Optional destination queue observation | [Fixed path cost and container queue observation](latex-reference/method-cluster.tex#L92) (method-cluster.tex:92) | `eq:queue-measurement`, `eq:queue-residual` |
-| Producer replay fixture | [Inputs and calculation order](latex-reference/method-example.tex#L15) (method-example.tex:15) | `tab:example-input-hosts`, `tab:example-input-sources` |
+Provider files, CPU admission checks, epochs and transport leases are engineering
+contracts. They do not add a new mathematical optimization to Core.

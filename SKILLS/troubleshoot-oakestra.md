@@ -738,18 +738,21 @@ See the debugging and recovery sections in [`debug-guide/README.md`](../debug-gu
 Debugger listeners use loopback host ports (Python 5678/5679
 and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
 environment snapshots/recovery state live in `/root/.cache/oakestra-debug/`.
-The companion networking repository keeps `balancing.Default.Select` using Random
-and adds empty HALO control hooks. After its existing subnetwork registration and
-environment setup, NetManager sends `{}` on
-`nodes/<worker>/net/balancing/report`. The cluster reuses its root HTTP address
-for `POST /api/net/balancing/report` with registered cluster identity and an empty
-summary. HTTP returns a receipt (`202`); the root sends its empty result in a
-separate POST to the cluster `/api/net/balancing/update`. The cluster queues the
-receive callback and forwards through its existing MQTT client on
-`nodes/<worker>/net/balancing/update` to IDs in the existing node registry. No new port, database schema or core
-resource message is involved. Check cluster/root logs for rejected registration
-or bounded HTTP timeout. These hooks do not measure or optimize anything yet.
-The exact execution and debug points are in the companion network guide.
+The companion networking repository selects HALO through its existing class
+factory. After registration, NetManager reports real host pings independently
+of NodeEngine's request/CPU windows on `nodes/<worker>/net/balancing/report`.
+The cluster solves the base local cost model and sends only spare capacity,
+instance identities and overflow to `POST /api/net/balancing/report`. HTTP 202
+acknowledges receipt; the root later sends capacity shares to the existing
+cluster `/api/net/balancing/update` endpoint. The cluster publishes complete
+source-specific tables on `nodes/<worker>/net/balancing/update`; the worker
+uses smooth WRR for new flows. These are existing transports, with no new
+production port or database schema. Unmanaged services retain Random; a managed
+service's missing or expired policy is unavailable rather than silent Random.
+Check epoch/sequence, clock synchronization, observation/policy expiry and the
+root decision's summary basis. Pending data does not replace the active plan
+until a new valid local plan is published. The companion network guide contains
+the exact class methods and breakpoints.
 Resolver lifecycle and startup algorithm/environment selection remain unchanged.
 The underlying `manager.py restore NAME` and `worker.py restore` actions remain
 available for low-level recovery after terminating the selected debugger.
@@ -770,11 +773,14 @@ baseline unless the user intends a rollback.
 Only OCI containers with an existing environment entry
 `HALO_OBSERVATIONS_PATH=/run/halo/observations.json` opt in. Other workloads keep
 their original monitoring and deployment behavior. The application must write
-real cumulative counters atomically at least every 250 ms. Missing/invalid
+real cumulative counters atomically often enough to be no older than 250 ms
+at sampling (the test app writes every 100 ms). Missing/invalid
 providers are logged as unavailable; packet counts are never used as requests.
 
 HALO-managed containers require positive integer `vcpus`, cgroup v2, verified
 quota readback, and aggregate CPU admission leaving one core for control work.
+Ancestor quota/cpuset limits must also cover the aggregate allocation; a quota
+ceiling does not guarantee hypervisor CPU supply or wall-clock throughput.
 An unbounded legacy container on the same containerd runtime prevents a verified
 HALO budget. Inspect `HALO CPU admission`, `HALO measurement unavailable`,
 `HALO invalidated mixed/reset window`, and `HALO telemetry not delivered` messages
