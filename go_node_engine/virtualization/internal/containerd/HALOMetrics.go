@@ -33,17 +33,22 @@ var haloAdmission = struct {
 }{cores: make(map[string]int)}
 
 func haloObservationPath(environment []string) string {
+	path := ""
 	for _, entry := range environment {
 		if value, ok := strings.CutPrefix(entry, "HALO_OBSERVATIONS_PATH="); ok {
-			return value
+			path = value // OCI environment merging keeps the last value.
 		}
 	}
-	return ""
+	return path
 }
 
 func (r *ContainerRuntime) reserveHALO(service model.Service) error {
-	if haloObservationPath(service.Env) == "" {
+	filename := haloObservationPath(service.Env)
+	if filename == "" {
 		return nil
+	}
+	if !strings.HasPrefix(filename, "/run/halo/") || filepath.Clean(filename) != filename {
+		return errors.New("HALO provider must be a clean path under /run/halo/")
 	}
 	if service.Vcpus <= 0 {
 		return errors.New("HALO requires a positive integer vcpus allocation")
@@ -64,7 +69,10 @@ func (r *ContainerRuntime) reserveHALO(service model.Service) error {
 		return err
 	}
 	// Keep one host core outside application reservations for the control plane.
-	budget := float64(model.GetNodeInfo().CpuCores) - 1
+	budget, err := haloHostBudget()
+	if err != nil {
+		return err
+	}
 	if budget <= 0 || used+float64(service.Vcpus) > budget {
 		return fmt.Errorf("HALO CPU admission: %.2f cores used, %d requested, %.2f allocatable", used, service.Vcpus, budget)
 	}
@@ -116,7 +124,7 @@ func (r *ContainerRuntime) committedHALOCores(ctx context.Context) (float64, err
 }
 
 func specQuota(spec *specs.Spec) (float64, error) {
-	if spec.Linux == nil || spec.Linux.Resources == nil || spec.Linux.Resources.CPU == nil {
+	if spec == nil || spec.Linux == nil || spec.Linux.Resources == nil || spec.Linux.Resources.CPU == nil {
 		return 0, errors.New("container has no verified CPU quota")
 	}
 	cpu := spec.Linux.Resources.CPU
@@ -145,10 +153,11 @@ func (r *ContainerRuntime) ReadHALOSnapshot() ([]model.HALOResourceSnapshot, err
 		admitted[key] = cores
 	}
 	haloAdmission.Unlock()
-	allocationOK := budgetErr == nil && used <= float64(model.GetNodeInfo().CpuCores)-1
+	budget, hostBudgetErr := haloHostBudget()
+	allocationOK := budgetErr == nil && hostBudgetErr == nil && used <= budget
 	result := make([]model.HALOResourceSnapshot, 0)
 	for _, container := range containers {
-		snapshot, enabled, readErr := readHALOContainer(ctx, container, admitted, allocationOK)
+		snapshot, enabled, readErr := readHALOContainer(ctx, container, admitted, allocationOK, used)
 		if !enabled {
 			continue
 		}
@@ -162,13 +171,13 @@ func (r *ContainerRuntime) ReadHALOSnapshot() ([]model.HALOResourceSnapshot, err
 }
 
 func readHALOContainer(ctx context.Context, container ctd.Container, admitted map[string]int,
-	allocationOK bool) (model.HALOResourceSnapshot, bool, error) {
+	allocationOK bool, totalAllocated float64) (model.HALOResourceSnapshot, bool, error) {
 	var result model.HALOResourceSnapshot
 	spec, err := container.Spec(ctx)
 	if err != nil {
 		return result, false, err
 	}
-	if spec.Process == nil {
+	if spec == nil || spec.Process == nil {
 		return result, false, nil
 	}
 	providerPath := haloObservationPath(spec.Process.Env)
@@ -192,7 +201,7 @@ func readHALOContainer(ctx context.Context, container ctd.Container, admitted ma
 	if err != nil || status.Status != ctd.Running {
 		return result, true, errors.New("container task is not running")
 	}
-	cpu, effective, revision, err := readHALOCgroup(int(task.Pid()))
+	cpu, effective, revision, err := readHALOCgroup(int(task.Pid()), totalAllocated)
 	if err != nil {
 		return result, true, err
 	}
@@ -288,7 +297,7 @@ func requireHALOFields(object map[string]json.RawMessage, names ...string) error
 	return nil
 }
 
-func readHALOCgroup(pid int) (float64, float64, string, error) {
+func readHALOCgroup(pid int, totalAllocated float64) (float64, float64, string, error) {
 	content, err := os.ReadFile(fmt.Sprintf("/proc/%d/cgroup", pid))
 	if err != nil {
 		return 0, 0, "", err
@@ -332,23 +341,34 @@ func readHALOCgroup(pid int) (float64, float64, string, error) {
 	for current := group; ; current = filepath.Dir(current) {
 		data, readErr := readRootFile(root, filepath.Join(current, "cpu.max"))
 		if current == "." && os.IsNotExist(readErr) {
-			break
-		} // The cgroup root has no CPU quota file.
+			data, readErr = []byte("max 100000"), nil // No quota file at the cgroup root.
+		}
 		if readErr != nil {
 			return 0, 0, "", readErr
 		}
-		parts := strings.Fields(string(data))
-		if len(parts) != 2 {
-			return 0, 0, "", errors.New("invalid cpu.max")
-		}
 		revision.WriteString(current + "=" + strings.TrimSpace(string(data)) + ";")
-		if parts[0] != "max" {
-			quota, qerr := strconv.ParseFloat(parts[0], 64)
-			period, perr := strconv.ParseFloat(parts[1], 64)
-			if qerr != nil || perr != nil || quota <= 0 || period <= 0 {
-				return 0, 0, "", errors.New("invalid CPU quota")
+		limit, parseErr := cpuMaxCores(data)
+		if parseErr != nil {
+			return 0, 0, "", parseErr
+		}
+		effective = math.Min(effective, limit)
+		if current != group {
+			set, setErr := readRootFile(root, filepath.Join(current, "cpuset.cpus.effective"))
+			if setErr != nil {
+				return 0, 0, "", setErr
 			}
-			effective = math.Min(effective, quota/period)
+			count, countErr := cpuSetCount(strings.TrimSpace(string(set)))
+			if countErr != nil {
+				return 0, 0, "", countErr
+			}
+			revision.Write(set)
+			parentBudget := math.Min(limit, float64(count))
+			if current == "." {
+				parentBudget--
+			} // The host control-core reserve applies here too.
+			if totalAllocated > parentBudget {
+				return 0, 0, "", errors.New("aggregate HALO allocation exceeds an ancestor CPU budget")
+			}
 		}
 		if current == "." {
 			break
@@ -368,6 +388,55 @@ func readHALOCgroup(pid int) (float64, float64, string, error) {
 		return 0, 0, "", readErr
 	}
 	return float64(usage) / 1e6, effective, revision.String(), nil
+}
+
+// haloHostBudget checks the root cpuset/quota as well as the advertised CPU count.
+// A quota is a verified upper budget, not a promise about hypervisor scheduling.
+func haloHostBudget() (float64, error) {
+	root, err := os.OpenRoot("/sys/fs/cgroup")
+	if err != nil {
+		return 0, err
+	}
+	defer root.Close()
+	set, err := readRootFile(root, "cpuset.cpus.effective")
+	if err != nil {
+		return 0, err
+	}
+	count, err := cpuSetCount(strings.TrimSpace(string(set)))
+	if err != nil {
+		return 0, err
+	}
+	limit := math.Min(float64(count), float64(model.GetNodeInfo().CpuCores))
+	data, err := readRootFile(root, "cpu.max")
+	if err == nil {
+		quota, parseErr := cpuMaxCores(data)
+		if parseErr != nil {
+			return 0, parseErr
+		}
+		limit = math.Min(limit, quota)
+	} else if !os.IsNotExist(err) {
+		return 0, err
+	}
+	return math.Max(0, limit-1), nil
+}
+
+func cpuMaxCores(data []byte) (float64, error) {
+	parts := strings.Fields(string(data))
+	if len(parts) != 2 {
+		return 0, errors.New("invalid cpu.max")
+	}
+	period, err := strconv.ParseFloat(parts[1], 64)
+	if err != nil || period <= 0 || math.IsNaN(period) || math.IsInf(period, 0) {
+		return 0, errors.New("invalid CPU period")
+	}
+	if parts[0] == "max" {
+		return math.Inf(1), nil
+	}
+	quota, err := strconv.ParseFloat(parts[0], 64)
+	if err != nil || quota <= 0 || math.IsNaN(quota) || math.IsInf(quota, 0) {
+		return 0, errors.New("invalid CPU quota")
+	}
+	return quota / period, nil
 }
 
 func readRootFile(root *os.Root, name string) ([]byte, error) {

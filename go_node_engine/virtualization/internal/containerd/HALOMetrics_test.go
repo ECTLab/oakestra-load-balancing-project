@@ -2,6 +2,7 @@ package containerd
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 )
 
@@ -53,5 +54,22 @@ func TestHALOCPUSetParser(t *testing.T) {
 		if _, err := cpuSetCount(text); err == nil {
 			t.Fatal("invalid CPU set accepted", text)
 		}
+	}
+}
+
+func TestHALOQuotaParserAndProviderEnvironment(t *testing.T) {
+	for text, want := range map[string]float64{"100000 100000": 1, "50000 100000": .5, "max 100000": math.Inf(1)} {
+		got, err := cpuMaxCores([]byte(text))
+		if err != nil || got != want {
+			t.Fatal(text, got, err)
+		}
+	}
+	for _, text := range []string{"", "-1 100000", "1000 0", "NaN 1000", "1000 +Inf", "max NaN"} {
+		if _, err := cpuMaxCores([]byte(text)); err == nil {
+			t.Fatal("invalid quota accepted", text)
+		}
+	}
+	if haloObservationPath([]string{"HALO_OBSERVATIONS_PATH=/first", "HALO_OBSERVATIONS_PATH=/last"}) != "/last" {
+		t.Fatal("provider environment differs from OCI last-value semantics")
 	}
 }
