@@ -296,7 +296,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer system_manager"
       },
@@ -314,7 +314,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer cluster_manager"
       },
@@ -332,7 +332,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer jwt_generator"
       },
@@ -350,7 +350,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer root_resource_abstractor"
       },
@@ -368,7 +368,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer cluster_resource_abstractor"
       },
@@ -386,7 +386,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer root_addons_manager"
       },
@@ -404,7 +404,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer cluster_addons_manager"
       },
@@ -422,7 +422,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer root_addons_monitor"
       },
@@ -440,7 +440,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer cluster_addons_monitor"
       },
@@ -458,7 +458,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer marketplace_manager"
       },
@@ -476,7 +476,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer root_scheduler"
       },
@@ -494,7 +494,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer cluster_scheduler"
       },
@@ -512,7 +512,7 @@
         "console": "integratedTerminal",
         "noDebug": true,
         "env": {
-          "OAK_SSH_CREDENTIALS": "${input:labSshCredentials}"
+          "OAK_SSH_CREDENTIALS": "${command:oakestra.savedSshPasswords}"
         },
         "postDebugTask": "OAK: stop Release viewer nodeengined"
       },
