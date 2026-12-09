@@ -4,7 +4,7 @@ This is the single English manual for this project's development environment. Ru
 
 This repository owns orchestration, placement and NodeEngine. The networking algorithm, network service managers and worker NetManager belong to the separate network repository.
 
-The companion Net repository owns the worker/cluster/root routing classes and their independent periodic cycles. Its [class lifecycle and L3 selection guide](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/debug-guide/README.md#10-three-layer-algorithms-timers-and-breakpoints) describes the installed HALO routing classes. Core placement retains its existing
+The companion Net repository owns the worker/cluster/root routing classes. Its [routing-class guide](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/debug-guide/README.md#10-three-layer-algorithms-timers-and-breakpoints) describes the installed HALO classes. Core placement retains its existing
 execution path; an opt-in NodeEngine collector now supplies actual request/CPU
 windows without replacing legacy resource monitoring.
 
@@ -160,6 +160,11 @@ error can leave the process running normally; logs and watches show what was
 rejected. Predeployment checks do not replace these runtime breakpoints.
 
 **Run again:** select the desired Debug or Release profile, then press **Ctrl+Shift+F5** or use **OAK: Rebuild and Run Again** in the debug toolbar/Command Palette. It saves files, stops the old session, waits for its cleanup and starts the selected profile with its build/deployment task again. F5 in a paused session remains Continue. After updating the local control extension, reload the Oakestra window once. A breakpoint in a request handler needs an actual request through that handler; a startup breakpoint is reached when the service starts.
+
+The rerun command confirms the session-end event and successful cleanup task.
+It can proceed when both finish even if an adapter leaves its Stop API response
+pending. A missing end event, failed cleanup or cleanup timeout still blocks a
+new deployment and reports the error.
 
 ## 6. Run Release without breakpoints
 
@@ -396,7 +401,36 @@ restored Release. Explicit NodeEngine Release reruns were checked on all workers
 The companion routing and VS Code command checks are separated in the report;
 they are not new placement implementations in this project.
 
+The 9 December Windows fix changes only `Develop.ps1`, the Windows SSH adapter,
+the local development-control extension and this project's workspace template.
+It flushes short SSH input while stdin remains open, refreshes the cached adapter
+when its source changes, handles simultaneous Stop/cleanup failures and resolves
+Release credentials directly through the saved-password command. It changes no
+Core production class, placement factory, network protocol, database or server
+authentication.
+
+The separate Linux helper fix rechecks peer ownership under the existing
+manager/worker locks and during peer health waits. A peer that enters Debug
+during preparation is preserved. Explicit Debug/Release still refuses to take
+over the same owned target; interrupted/untracked manager states still require
+restore. No new lock service, listener or deployment protocol is introduced.
+
 The final dated entry in the [verification record](reports/halo-verification-2026-12-08.json)
 lists the current source revisions, test counts and real-server results.
 Earlier entries apply to their own revisions. Dedicated regression sources and
 temporary test services remain outside the code repositories.
+
+### Latest checked matrix - 9 December 2026
+
+| Check | Result |
+|---|---|
+| This project's real backend Debug/Release workflows | 21 passed; 28 across the paired lab |
+| Actual editor | Go/Python stepping and fresh Debug/Release runs; commands and adapters executed |
+| Latest control extension 1.1.2 | Two additional completed Release reruns per project preserved two live peer debuggers |
+| Per-project helper regressions | 26 existing + 15 peer-transition cases; 17 editor-control cases and 29 menu cases |
+| Runtime error/output checks | Conditional and separate hit-count breakpoints, logpoints, threads, invalid Watch, exceptions, stdout/stderr |
+| Reboot | All 8 hosts restarted; 28 source Release components returned without tool reinstallation |
+| Post-reboot rerun | Root network manager, worker NetManager and Core NodeEngine Debug/Release passed |
+| Private load | Both laptop launchers created/uploaded/ran/fetched/stopped Tsung; active-stop and overlap rejection checked |
+
+The final dated JSON entry records exact source heads, scope and retained evidence. These finite checks do not certify arbitrary future code changes or a latency improvement.

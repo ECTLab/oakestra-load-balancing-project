@@ -7,6 +7,15 @@ root spare-capacity split and WRR belong to the
 [network project](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/load-balancing-docs/readme.md).
 Core placement schedulers and their selection classes are unchanged.
 
+Adding a routing method belongs to Net's
+[class-extension guide](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/lb_develop/load-balancing-docs/reference-algorithms.md#add-another-method-with-the-existing-contracts),
+which maps each class, calculation, reference and breakpoint. Do not add an
+unused routing class to Core merely to mirror Net's directory. If a method
+requires an additional real observation, use this project's existing runtime
+provider, `HaloTelemetry` and MQTT boundary described below; update the matching
+receiver contract deliberately. Existing CPU/ping totals cannot supply L3 P99
+or C3 server processing/queue feedback.
+
 The installed collector is optional per container. Native containerd services
 opt in with `HALO_OBSERVATIONS_PATH=/run/halo/observations.json` in the existing
 service `Env` and a positive integer `Vcpus`. The application writes actual
