@@ -158,9 +158,12 @@ retain their actual per-instance durations; a cached ping is not a five-second d
 `ProbeUpdate` reads `schema`, `epoch`, `sequence`, `generated_at`, `valid_until`,
 and `probes=[{host_ip}]` from the same complete worker update that NetManager
 receives. NodeEngine ignores weight rows; NetManager ignores probe targets.
-`ApplyTargets` validates bounded/fresh versions and valid unicast addresses,
-deduplicates canonical targets and wakes the existing telemetry loop. Recently
-retired epochs reject replay. One probe batch and one sender can run at a time.
+`ApplyTargets` validates versions and unicast addresses, then replaces the
+target set. A membership change wakes the telemetry loop and discards cached
+samples for removed hosts. Renewal of an active, unchanged set follows the
+normal ping schedule. An expired target update cannot start a new batch. A
+measurement that finishes after its host was removed cannot restore that host
+to the cache. One probe batch and one sender can run at a time.
 
 The package contains one telemetry class and its data types. The containerd
 reader stays in the runtime package because it needs native task/cgroup access;

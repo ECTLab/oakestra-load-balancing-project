@@ -777,6 +777,8 @@ to thirty seconds. The same existing `net/balancing/update` MQTT message supplie
 probe targets to NodeEngine and weights to NetManager. Check NodeEngine logs
 for `HALO rejected probe targets` or `MQTT subscription failed` when pings are
 missing. Ping failures omit samples, not record zero RTTs.
+An expired target update stops new ping batches. A replacement target list
+removes cached measurements for hosts that are no longer requested.
 Only OCI containers with an existing environment entry
 `HALO_OBSERVATIONS_PATH=/run/halo/observations.json` opt in. Other workloads keep
 their original monitoring and deployment behavior. The application must write

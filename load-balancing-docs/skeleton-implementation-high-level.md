@@ -58,7 +58,8 @@ NetManager consumes the weight rows from that same message independently.
 arrive and have no current sample. At most eight hosts are probed concurrently,
 with three one-second attempts each. Valid cached means are attached to every
 five-second report, retaining their own timestamp and a lease of three ping
-intervals. A failed ping is missing data, never a measured zero or an application
+intervals. A target removed from the current list is also removed from the
+cache. A failed ping is missing data, never a measured zero or an application
 failure. NetManager has no telemetry loop or upward report publisher.
 
 ## Application instrumentation
