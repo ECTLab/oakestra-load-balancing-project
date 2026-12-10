@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"go_node_engine/logger"
+	"maps"
 	"math"
 	"net"
 	"net/netip"
@@ -34,7 +35,7 @@ type HaloTelemetry struct {
 	sequence     uint64
 	start        time.Time
 	mu           sync.Mutex // Protects state shared with MQTT and the probe workers.
-	probes       []ProbeTarget
+	probes       map[string]struct{}
 	pings        map[string]PathPing
 	probeWake    chan struct{}
 	updateEpoch  string
@@ -229,17 +230,14 @@ func (collector *HaloTelemetry) ApplyTargets(update ProbeUpdate) error {
 		update.ValidUntil-update.GeneratedAt > 15.1 || len(update.Probes) > 4096 {
 		return errors.New("invalid, expired or unsupported probe update")
 	}
-	probes, seen := make([]ProbeTarget, 0, len(update.Probes)), make(map[string]bool)
+	probes := make(map[string]struct{}, len(update.Probes))
 	for _, target := range update.Probes {
 		address, err := netip.ParseAddr(target.HostIP)
+		address = address.Unmap()
 		if err != nil || address.IsUnspecified() || address.IsMulticast() {
 			return errors.New("invalid probe target")
 		}
-		target.HostIP = address.Unmap().String()
-		if !seen[target.HostIP] {
-			probes = append(probes, target)
-			seen[target.HostIP] = true
-		}
+		probes[address.String()] = struct{}{}
 	}
 	collector.mu.Lock()
 	defer collector.mu.Unlock()
@@ -258,14 +256,27 @@ func (collector *HaloTelemetry) ApplyTargets(update ProbeUpdate) error {
 		}
 		collector.retired[collector.updateEpoch] = collector.validUntil
 	}
+	wake := !maps.Equal(collector.probes, probes) || collector.validUntil <= now
 	collector.probes = probes
 	collector.updateEpoch, collector.updateSeq = update.Epoch, update.Sequence
 	collector.generatedAt, collector.validUntil = update.GeneratedAt, update.ValidUntil
+	for host := range collector.pings {
+		if _, stillTargeted := probes[host]; !stillTargeted {
+			delete(collector.pings, host)
+		}
+	}
+	if wake && len(probes) > 0 {
+		collector.wakeProbeLocked()
+	}
+	return nil
+}
+
+// wakeProbeLocked coalesces changes while the sampling loop is busy.
+func (collector *HaloTelemetry) wakeProbeLocked() {
 	select {
 	case collector.probeWake <- struct{}{}:
 	default:
 	}
-	return nil
 }
 
 // -----------------------------------------------------------------------------
@@ -422,44 +433,63 @@ func (collector *HaloTelemetry) probeTargets(ctx context.Context, interval time.
 		return
 	}
 	collector.mu.Lock()
-	targets := append([]ProbeTarget(nil), collector.probes...)
+	if len(collector.probes) == 0 || collector.validUntil <= unixSeconds(time.Now()) {
+		collector.probing.Store(false)
+		collector.mu.Unlock()
+		return
+	}
+	// ApplyTargets replaces the map, so this batch has an immutable target set.
+	targets := collector.probes
 	collector.mu.Unlock()
 	go func() {
-		defer collector.probing.Store(false)
-		jobs := make(chan ProbeTarget)
+		defer func() {
+			collector.mu.Lock()
+			defer collector.mu.Unlock()
+			collector.probing.Store(false)
+			if ctx.Err() == nil && len(collector.probes) > 0 && !maps.Equal(targets, collector.probes) {
+				// The run loop may have consumed the update while this batch was active.
+				collector.wakeProbeLocked()
+			}
+		}()
+		jobs := make(chan string)
 		var workers sync.WaitGroup
-		for worker := 0; worker < 8; worker++ {
+		for worker := 0; worker < min(8, len(targets)); worker++ {
 			workers.Add(1)
 			go func() {
 				defer workers.Done()
-				for target := range jobs {
+				for host := range jobs {
 					collector.mu.Lock()
-					previous := collector.pings[target.HostIP]
+					previous := collector.pings[host]
+					_, active := collector.probes[host]
+					now := unixSeconds(time.Now())
+					active = active && now < collector.validUntil
 					collector.mu.Unlock()
-					if previous.MeasuredAt+interval.Seconds() > unixSeconds(time.Now()) {
+					if !active || previous.MeasuredAt+interval.Seconds() > now {
 						continue
 					}
 					total, samples := 0.0, 0
 					for attempt := 0; attempt < 3 && ctx.Err() == nil; attempt++ {
-						rtt, err := collector.pingHost(ctx, target.HostIP)
+						rtt, err := collector.pingHost(ctx, host)
 						if err == nil && rtt >= 0 && !math.IsInf(rtt.Seconds(), 0) {
 							total += rtt.Seconds()
 							samples++
 						}
 					}
-					if samples > 0 {
+					if samples > 0 && ctx.Err() == nil {
 						measuredAt := unixSeconds(time.Now())
 						collector.mu.Lock()
-						collector.pings[target.HostIP] = PathPing{HostIP: target.HostIP, RTTSeconds: total / float64(samples),
-							Samples: samples, MeasuredAt: measuredAt, ValidUntil: measuredAt + 3*interval.Seconds()}
+						if _, active := collector.probes[host]; active && measuredAt < collector.validUntil {
+							collector.pings[host] = PathPing{HostIP: host, RTTSeconds: total / float64(samples),
+								Samples: samples, MeasuredAt: measuredAt, ValidUntil: measuredAt + 3*interval.Seconds()}
+						}
 						collector.mu.Unlock()
 					}
 				}
 			}()
 		}
-		for _, target := range targets {
+		for host := range targets {
 			select {
-			case jobs <- target:
+			case jobs <- host:
 			case <-ctx.Done():
 				close(jobs)
 				workers.Wait()
