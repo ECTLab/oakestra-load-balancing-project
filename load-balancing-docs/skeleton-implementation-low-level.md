@@ -80,14 +80,11 @@ Each source record contains:
 | `outcomes` | Explicit array of cumulative per-destination terminal outcomes |
 
 An outcome has `instance_ip` and/or `namespace_ip`, `succeeded`, `failed`.
-Supply the namespace when replicas share a physical host address; the cluster
-uses that identity before the host address when calculating failure cost.
-The namespace disambiguates replicas sharing a physical worker address. Missing
-required numeric fields or null values are invalid; they are not treated as
-zero. Queue fields must be a consistent optional pair. Each outcome explicitly
-supplies both `succeeded` and `failed`; omitted/null counts are rejected.
-Count/timestamp/finite
-checks also run when forming the window.
+Supply the namespace when replicas share a physical host address. The cluster
+uses the namespace first when attributing failures. Queue fields must be a
+consistent optional pair. Each outcome must supply both `succeeded` and
+`failed`. The reader rejects omitted or null required counts. Window
+construction also validates counts, timestamps and finite values.
 
 The [archived real HTTP test application](https://github.com/ECTLab/oakestra-net-load-balancing-project/blob/842768b7df7fec1dabec0b9014578a439baf16a0/debug-guide/examples/halo-service.go)
 is available from the companion project history; retrieve it outside the checkout. It emits events from actual HTTP work;
