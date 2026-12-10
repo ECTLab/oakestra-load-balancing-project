@@ -423,22 +423,28 @@ during preparation is preserved. Explicit Debug/Release still refuses to take
 over the same owned target; interrupted/untracked manager states still require
 restore. No new lock service, listener or deployment protocol is introduced.
 
-The final dated entry in the [verification record](reports/halo-verification-2026-12-08.json)
-lists the current source revisions, test counts and real-server results.
-Earlier entries apply to their own revisions. Dedicated regression sources and
-temporary test services remain outside the code repositories.
+### Verification on 10 December 2026
 
-### Latest checked matrix - 9 December 2026
+The [verification record](reports/halo-verification-2026-12-08.json) lists the
+tested revisions and results. Regression fixtures and temporary test services
+are stored outside the code repositories.
 
 | Check | Result |
 |---|---|
-| This project's real backend Debug/Release workflows | 21 passed; 28 across the paired lab |
-| Actual editor | Go/Python stepping and fresh Debug/Release runs; commands and adapters executed |
-| Latest control extension 1.1.2 | Two additional completed Release reruns per project preserved two live peer debuggers |
-| Per-project helper regressions | 26 existing + 15 peer-transition cases; 17 editor-control cases and 29 menu cases |
-| Runtime error/output checks | Conditional and separate hit-count breakpoints, logpoints, threads, invalid Watch, exceptions, stdout/stderr |
-| Reboot | All 8 hosts restarted; 28 source Release components returned without tool reinstallation |
-| Post-reboot rerun | Root network manager, worker NetManager and Core NodeEngine Debug/Release passed |
-| Private load | Both laptop launchers created/uploaded/ran/fetched/stopped Tsung; active-stop and overlap rejection checked |
+| Backend Debug and Release | 21 baseline workflows passed for this project. Two affected workflows passed again with the fixes. |
+| VS Code 1.149.1 | All 10 editor cases for this project passed, including fresh Go and Python Debug and Release runs and stepping. |
+| Windows launcher and validation | Across both projects, 44 launcher cases included 12 parallel pairs. The 34 invalid-source cases failed before service replacement. |
+| Breakpoints and output | Conditional and hit-count breakpoints, logpoints, threads, invalid Watch input, exceptions, stdout and stderr were checked. |
+| Tsung | Both launchers created, uploaded and ran a workload, fetched results, and checked active Stop and overlap handling. |
+| NodeEngine suite | 93 other NodeEngine cases and the balancing race check passed. See the CrosVM result below. |
+| Final lab state | All 28 Release components were running across eight hosts. |
 
-The final dated JSON entry records exact source heads, scope and retained evidence. These finite checks do not certify arbitrary future code changes or a latency improvement.
+The first Core editor run after the VS Code update stopped before any build.
+The matching server cache was prepared, then the full 10-case editor run passed.
+NodeEngine's CrosVM `TestFetchImage` still reports `no kernel found`, including
+on the unchanged baseline revision. The fixture pulls a base Alpine image,
+and the VM loader requires a kernel.
+
+The 9 December record covers the earlier eight-host reboot and the Debug and
+Release checks that followed it. The results here cover deployment and
+routing behavior. Latency improvement remains a separate measurement.
