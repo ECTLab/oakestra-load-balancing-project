@@ -13,6 +13,7 @@ import (
 	"net/netip"
 	"os"
 	"sort"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -220,9 +221,9 @@ func (collector *HaloTelemetry) pathMeasurements(now time.Time) []PathPing {
 // ApplyTargets validates only the telemetry part of an update. Weight rows are
 // installed by NetManager; NodeEngine never selects network destinations.
 func (collector *HaloTelemetry) ApplyTargets(update ProbeUpdate) error {
-	if update.Epoch == "" {
-		return nil
-	} // Empty rolling-upgrade message.
+	if update.Epoch == "" || strings.HasPrefix(update.Epoch, "l3:") {
+		return nil // Empty upgrade payload or an L3 weight-only update.
+	}
 	now := unixSeconds(time.Now())
 	if update.Schema != 1 || len(update.Epoch) > 128 || update.Sequence == 0 ||
 		!finiteHALO(update.GeneratedAt) || !finiteHALO(update.ValidUntil) || update.GeneratedAt <= 0 ||
