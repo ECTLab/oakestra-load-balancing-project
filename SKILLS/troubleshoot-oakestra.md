@@ -722,18 +722,19 @@ container/file/systemd logs. Use the owning project's
 interrupted session. Stopping a Release console leaves the service running.
 For the companion NetManager debugger, the shared worker helper starts the
 required NodeEngine peer as soon as the registration socket is ready, even
-if NodeEngine was previously inactive. Waiting for the debugger is not
-limited to one minute. The worker algorithm loop starts after the completed
+if NodeEngine was previously inactive. The worker algorithm loop starts after the completed
 NodeEngine HTTP registration response, so a report breakpoint cannot delay that ACK. Worker,
 cluster and root routing classes own independent control timers (five-second
 defaults) in the companion Net repository. Python receivers coalesce pending
 reports per sender; downward root updates remain event-driven. Core NodeEngine
 resource reporting and placement-scheduler contracts are unchanged.
-If the debug target exits without its postDebugTask, the worker helper
-restores saved service states and ends the old prelaunch task. A paused
-debug target is still alive. Inspect
+If VS Code skips its postDebugTask for NetManager or NodeEngine, the worker
+helper starts recovery after three minutes without a debug process or about
+five seconds after one exits. A paused process keeps its session. Inspect
 `~/.cache/oakestra-debug/<repository>/worker-resume.log` for helper errors;
-use component-specific recovery only if ownership remains.
+use component-specific recovery after stopping the active debugger if its
+ownership record remains. Service recovery still runs if the log viewer fails
+to stop.
 See the debugging and recovery sections in [`debug-guide/README.md`](../debug-guide/README.md).
 Debugger listeners use loopback host ports (Python 5678/5679
 and 5680–5687, Go schedulers 2345), not new public firewall rules. Private Compose
