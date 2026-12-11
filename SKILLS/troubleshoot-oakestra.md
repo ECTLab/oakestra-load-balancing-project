@@ -779,6 +779,8 @@ for `HALO rejected probe targets` or `MQTT subscription failed` when pings are
 missing. Ping failures omit samples, not record zero RTTs.
 An expired target update stops new ping batches. A replacement target list
 removes cached measurements for hosts that are no longer requested.
+NodeEngine keeps its existing HALO targets when the shared topic carries an L3
+weight update.
 Only OCI containers with an existing environment entry
 `HALO_OBSERVATIONS_PATH=/run/halo/observations.json` opt in. Other workloads keep
 their original monitoring and deployment behavior. The application must write

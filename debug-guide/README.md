@@ -336,13 +336,13 @@ replacement. Data-dependent/runtime errors still require actual debugging.
 
 | Event / method | Executable breakpoint | Inspect |
 |---|---|---|
-| Periodic collector / `Collect` | [go_node_engine/balancing/halo_telemetry.go:128](../go_node_engine/balancing/halo_telemetry.go#L128) | `collector.previous`, current snapshots, output `window` after assignment |
-| Consistent differencing / `windowDelta` | [go_node_engine/balancing/halo_telemetry.go:289](../go_node_engine/balancing/halo_telemetry.go#L289) | `previous`, `current`, `duration`, allocation revision and provider epoch |
+| Periodic collector / `Collect` | [go_node_engine/balancing/halo_telemetry.go:129](../go_node_engine/balancing/halo_telemetry.go#L129) | `collector.previous`, current snapshots, output `window` after assignment |
+| Consistent differencing / `windowDelta` | [go_node_engine/balancing/halo_telemetry.go:290](../go_node_engine/balancing/halo_telemetry.go#L290) | `previous`, `current`, `duration`, allocation revision and provider epoch |
 | Actual provider read / `readHALOProvider` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:232](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L232) | container `pid`, provider path, freshness and explicit fields |
 | CPU verification / `readHALOCgroup` | [go_node_engine/virtualization/internal/containerd/HALOMetrics.go:337](../go_node_engine/virtualization/internal/containerd/HALOMetrics.go#L337) | whole-container usage, quota, cpuset and aggregate ancestor budget |
-| Probe-target receive / `ApplyTargets` | [go_node_engine/balancing/halo_telemetry.go:226](../go_node_engine/balancing/halo_telemetry.go#L226) | `update.Probes`, epoch, sequence and expiry |
-| Actual ICMP / `pingHost` | [go_node_engine/balancing/halo_telemetry.go:512](../go_node_engine/balancing/halo_telemetry.go#L512) | `host`, parsed destination, returned RTT/error |
-| Combined upward send / `SendToCluster` | [go_node_engine/balancing/halo_telemetry.go:179](../go_node_engine/balancing/halo_telemetry.go#L179) | `window.Instances`, `window.Sources`, `window.Paths`. F11 enters the MQTT adapter. |
+| Probe-target receive / `ApplyTargets` | [go_node_engine/balancing/halo_telemetry.go:227](../go_node_engine/balancing/halo_telemetry.go#L227) | `update.Probes`, epoch, sequence and expiry |
+| Actual ICMP / `pingHost` | [go_node_engine/balancing/halo_telemetry.go:513](../go_node_engine/balancing/halo_telemetry.go#L513) | `host`, parsed destination, returned RTT/error |
+| Combined upward send / `SendToCluster` | [go_node_engine/balancing/halo_telemetry.go:180](../go_node_engine/balancing/halo_telemetry.go#L180) | `window.Instances`, `window.Sources`, `window.Paths`. F11 enters the MQTT adapter. |
 | Upward MQTT send / `ReportHALOTelemetry` | [go_node_engine/mqtt/HALOTelemetry.go:17](../go_node_engine/mqtt/HALOTelemetry.go#L17) | `window`, serialized payload, delivery result |
 
 The same class owns the independent ping cycle (`PingInterval`, default 30

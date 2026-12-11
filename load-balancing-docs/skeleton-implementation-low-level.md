@@ -157,7 +157,8 @@ retain their actual per-instance durations; a cached ping is not a five-second d
 
 `ProbeUpdate` reads `schema`, `epoch`, `sequence`, `generated_at`, `valid_until`,
 and `probes=[{host_ip}]` from the same complete worker update that NetManager
-receives. NodeEngine ignores weight rows; NetManager ignores probe targets.
+receives. NodeEngine reads the probe fields from HALO updates. An L3 update
+leaves the current targets intact.
 `ApplyTargets` validates versions and unicast addresses, then replaces the
 target set. A membership change wakes the telemetry loop and discards cached
 samples for removed hosts. Renewal of an active, unchanged set follows the
