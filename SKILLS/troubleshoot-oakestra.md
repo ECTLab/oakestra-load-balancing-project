@@ -720,6 +720,9 @@ Debug output is redirected to Debug Console; the prelaunch task also follows
 container/file/systemd logs. Use the owning project's
 `console.py restore NAME` to stop its log watcher and restore Release after an
 interrupted session. Stopping a Release console leaves the service running.
+The Terminal viewer reports skipped chunks when an overloaded output arrives
+faster than the editor can display it. Use the original container, journal,
+or rotating file logs for the retained records.
 For the companion NetManager debugger, the shared worker helper starts the
 required NodeEngine peer as soon as the registration socket is ready, even
 if NodeEngine was previously inactive. NodeEngine starts `HaloTelemetry`
