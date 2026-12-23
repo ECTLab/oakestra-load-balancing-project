@@ -200,9 +200,9 @@ build before replacing the running worker. See the
 [development manual](../debug-guide/README.md) for exact live breakpoints and
 the dated test scope.
 
-Academic sources: [system-model.tex](latex-reference/system-model.tex)
+Academic sources: [chapter3-1-system-model.tex](latex-reference/chapters/chapter3-1-system-model.tex)
 `eq:source-demand`, `eq:failure-observation`;
-[method-cluster.tex](latex-reference/method-cluster.tex)
+[chapter3-2-cluster-manager.tex](latex-reference/chapters/chapter3-2-cluster-manager.tex)
 `eq:container-utilization`, `eq:processed-throughput`, `eq:cpu-linear-capacity`,
 `eq:all-source-observation`, `eq:queue-measurement`. The network solve is linked,
 not duplicated as a Core placement algorithm.

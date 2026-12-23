@@ -107,10 +107,10 @@ response duration. NetManager emits no separate ping report.
 
 | Core subject | Bundled source and exact labels |
 |---|---|
-| Attempt demand and path outcomes | [system-model.tex](latex-reference/system-model.tex): `eq:source-demand`, `eq:failure-observation` |
-| Utilization, throughput, linear capacity | [method-cluster.tex](latex-reference/method-cluster.tex): `eq:container-utilization`, `eq:processed-throughput`, `eq:cpu-linear-capacity` |
-| All-sender counts | [method-cluster.tex](latex-reference/method-cluster.tex): `eq:all-source-observation` |
-| Queue cohort and correction | [method-cluster.tex](latex-reference/method-cluster.tex): `eq:queue-measurement`, `eq:queue-residual` |
+| Attempt demand and path outcomes | [chapter3-1-system-model.tex](latex-reference/chapters/chapter3-1-system-model.tex): `eq:source-demand`, `eq:failure-observation` |
+| Utilization, throughput, linear capacity | [chapter3-2-cluster-manager.tex](latex-reference/chapters/chapter3-2-cluster-manager.tex): `eq:container-utilization`, `eq:processed-throughput`, `eq:cpu-linear-capacity` |
+| All-sender counts | [chapter3-2-cluster-manager.tex](latex-reference/chapters/chapter3-2-cluster-manager.tex): `eq:all-source-observation` |
+| Queue cohort and correction | [chapter3-2-cluster-manager.tex](latex-reference/chapters/chapter3-2-cluster-manager.tex): `eq:queue-measurement`, `eq:queue-residual` |
 
 Provider files, CPU admission checks, epochs and transport leases are engineering
 contracts. They do not add a new mathematical optimization to Core.

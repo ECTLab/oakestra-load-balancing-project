@@ -31,7 +31,7 @@ existing MQTT client. No database schema or general service struct is extended.
 | [Low-level implementation](skeleton-implementation-low-level.md) | Every local file, provider/wire field, validation and extension point |
 | [Remote development manual](../debug-guide/README.md) | Project-only setup, NodeEngine breakpoints, Debug/Release and tests |
 
-The [bundled LaTeX](latex-reference/chapter3.tex) is the shared academic source;
+The [bundled LaTeX](latex-reference/chapters/chapter3-method.tex) is the shared academic source;
 the English guides state the Core contract without requiring it. Use only the
 base cost variant. No histogram objective or background load between services
 is collected or added.
